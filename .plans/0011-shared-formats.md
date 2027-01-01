@@ -13,7 +13,7 @@ The app, the server and the checker read and write the same formats, and a broke
 | Part description | `app` | `core` |
 | Receipt | `core` now, `checker` later | `app`, `core` |
 
-The issue names the receipt and the change request. The part description is added, because the app has to tell core what it measured. How this plan fits with the other repos: [Core and the first AI change](https://github.com/YuvrajGupta1808/paramorph-studio/blob/docs/core-and-ai-plan/.plans/core-and-ai.md).
+The issue names the receipt and the change request. The part description is added, because the app has to tell core what it measured. How this plan fits with the other repos: [Core and the first AI change](https://github.com/YuvrajGupta1808/paramorph-studio/blob/develop/.plans/core-and-ai.md).
 
 ## Out of scope
 
