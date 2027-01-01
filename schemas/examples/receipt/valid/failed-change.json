@@ -1,0 +1,139 @@
+{
+  "asked": [
+    {
+      "isDone": false,
+      "previousMillimetres": 10,
+      "quantity": "diameter",
+      "subject": {
+        "hole": {
+          "axisDirection": [
+            0,
+            0,
+            1
+          ],
+          "axisPointMillimetres": [
+            30,
+            20,
+            0
+          ],
+          "depthMillimetres": 10,
+          "diameterMillimetres": 10,
+          "id": "hole-3",
+          "isThrough": true
+        },
+        "kind": "hole"
+      },
+      "wantedMillimetres": 12
+    }
+  ],
+  "checkedBy": "quickCheck",
+  "formatVersion": 1,
+  "kept": [
+    {
+      "feature": {
+        "hole": {
+          "axisDirection": [
+            0,
+            0,
+            1
+          ],
+          "axisPointMillimetres": [
+            8,
+            8,
+            0
+          ],
+          "depthMillimetres": 10,
+          "diameterMillimetres": 6,
+          "id": "hole-1",
+          "isThrough": true
+        },
+        "kind": "hole"
+      },
+      "isKept": false
+    }
+  ],
+  "sideEffects": [],
+  "unexpected": [
+    {
+      "before": {
+        "hole": {
+          "axisDirection": [
+            0,
+            0,
+            1
+          ],
+          "axisPointMillimetres": [
+            8,
+            8,
+            0
+          ],
+          "depthMillimetres": 10,
+          "diameterMillimetres": 6,
+          "id": "hole-1",
+          "isThrough": true
+        },
+        "kind": "hole"
+      }
+    },
+    {
+      "after": {
+        "face": {
+          "areaSquareMillimetres": 12.566371,
+          "id": "face-11",
+          "kind": "plane",
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "pointMillimetres": [
+            8,
+            32,
+            5
+          ]
+        },
+        "kind": "face"
+      }
+    },
+    {
+      "after": {
+        "boundingBox": {
+          "maximumMillimetres": [
+            60,
+            40,
+            11
+          ],
+          "minimumMillimetres": [
+            0,
+            0,
+            0
+          ]
+        },
+        "kind": "part",
+        "volumeCubicMillimetres": 26400
+      },
+      "before": {
+        "boundingBox": {
+          "maximumMillimetres": [
+            60,
+            40,
+            10
+          ],
+          "minimumMillimetres": [
+            0,
+            0,
+            0
+          ]
+        },
+        "kind": "part",
+        "volumeCubicMillimetres": 24000
+      }
+    }
+  ],
+  "verdict": "fail",
+  "verdictReasons": [
+    "askedSizeMissed",
+    "keptFeatureChanged",
+    "unexpectedChange"
+  ]
+}

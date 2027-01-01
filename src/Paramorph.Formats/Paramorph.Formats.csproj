@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <EmbeddedResource Include="../../schemas/*.schema.json" LinkBase="Schemas" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Paramorph.Formats.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Corvus.Text.Json.Validator" Version="5.8.20" />
+  </ItemGroup>
+</Project>

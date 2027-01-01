@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Paramorph.Formats/Paramorph.Formats.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Paramorph.Formats.Tests/Paramorph.Formats.Tests.csproj" />
+  </Folder>
+</Solution>

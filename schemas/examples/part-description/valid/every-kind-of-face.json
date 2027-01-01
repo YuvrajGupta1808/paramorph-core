@@ -1,0 +1,99 @@
+{
+  "boundingBox": {
+    "maximumMillimetres": [
+      50,
+      50,
+      50
+    ],
+    "minimumMillimetres": [
+      -50,
+      -50,
+      -50
+    ]
+  },
+  "faces": [
+    {
+      "apexPointMillimetres": [
+        0,
+        0,
+        20
+      ],
+      "areaSquareMillimetres": 10,
+      "axisDirection": [
+        0,
+        0,
+        1
+      ],
+      "halfAngleDegrees": 45,
+      "id": "face-1",
+      "kind": "cone"
+    },
+    {
+      "areaSquareMillimetres": 188.495559,
+      "axisDirection": [
+        0,
+        0,
+        1
+      ],
+      "axisPointMillimetres": [
+        0,
+        0,
+        0
+      ],
+      "diameterMillimetres": 6,
+      "id": "face-2",
+      "kind": "cylinder"
+    },
+    {
+      "areaSquareMillimetres": 12.5,
+      "id": "face-3",
+      "kind": "other"
+    },
+    {
+      "areaSquareMillimetres": 100,
+      "id": "face-4",
+      "kind": "plane",
+      "normal": [
+        0.6,
+        0.8,
+        0
+      ],
+      "pointMillimetres": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "areaSquareMillimetres": 50,
+      "centrePointMillimetres": [
+        1,
+        1,
+        1
+      ],
+      "diameterMillimetres": 8,
+      "id": "face-5",
+      "kind": "sphere"
+    },
+    {
+      "areaSquareMillimetres": 30,
+      "axisDirection": [
+        1,
+        0,
+        0
+      ],
+      "centrePointMillimetres": [
+        0,
+        0,
+        0
+      ],
+      "id": "face-6",
+      "kind": "torus",
+      "majorDiameterMillimetres": 20,
+      "minorDiameterMillimetres": 4
+    }
+  ],
+  "formatVersion": 1,
+  "holes": [],
+  "volumeCubicMillimetres": 5000
+}

@@ -1,0 +1,65 @@
+using Corvus.Text.Json;
+using Corvus.Text.Json.Validator;
+using System.Text;
+
+namespace Paramorph.Formats.Services;
+
+/// <summary>One JSON Schema from the <c>schemas</c> folder, which is built into this library.</summary>
+internal sealed class FormatSchema
+{
+    private const int ResultsCapacity = 16;
+    private const string SchemaAddress = "https://github.com/YuvrajGupta1808/paramorph-core/schemas/";
+
+    private readonly JsonSchema _schema;
+
+    /// <summary>Loads a schema. Nothing is read from the network or from the disk.</summary>
+    /// <param name="fileName">The name of the file in the <c>schemas</c> folder.</param>
+    public FormatSchema(string fileName)
+    {
+        var options = new JsonSchema.Options(
+            additionalDocumentResolver: FindBuiltInSchema,
+            allowFileSystemAndHttpResolution: false);
+        _schema = JsonSchema.FromText(Encoding.UTF8.GetString(ReadBuiltInSchema(fileName)), SchemaAddress + fileName, options);
+    }
+
+    /// <summary>Finds the first place where a text does not match the schema.</summary>
+    /// <param name="text">A text that is known to be JSON.</param>
+    /// <returns>The place as a JSON pointer, which may hold unknown text, or null when the text matches.</returns>
+    public string? FindMismatch(ReadOnlyMemory<byte> text)
+    {
+        if (_schema.Validate(text))
+        {
+            return null;
+        }
+
+        using var results = JsonSchemaResultsCollector.Create(JsonSchemaResultsLevel.Detailed, ResultsCapacity);
+        _schema.Validate(text, results);
+        var location = string.Empty;
+        foreach (var result in results.EnumerateResults())
+        {
+            var candidate = result.GetDocumentEvaluationLocationText();
+            if (!result.IsMatch && candidate.Length > location.Length)
+            {
+                location = candidate;
+            }
+        }
+
+        return location;
+    }
+
+    private static bool FindBuiltInSchema(string address, out ReadOnlyMemory<byte> schema)
+    {
+        var isKnown = address.StartsWith(SchemaAddress, StringComparison.Ordinal);
+        schema = isKnown ? ReadBuiltInSchema(address[SchemaAddress.Length..]) : ReadOnlyMemory<byte>.Empty;
+        return isKnown;
+    }
+
+    private static byte[] ReadBuiltInSchema(string fileName)
+    {
+        using var stream = typeof(FormatSchema).Assembly.GetManifestResourceStream(fileName)
+            ?? throw new InvalidOperationException($"The schema {fileName} is not built in.");
+        using var memory = new MemoryStream();
+        stream.CopyTo(memory);
+        return memory.ToArray();
+    }
+}

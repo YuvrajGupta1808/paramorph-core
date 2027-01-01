@@ -1,0 +1,303 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/YuvrajGupta1808/paramorph-core/schemas/receipt.schema.json",
+  "title": "Receipt",
+  "$defs": {
+    "askedSize": {
+      "additionalProperties": false,
+      "description": "One size that was asked for.",
+      "properties": {
+        "isDone": {
+          "description": "True when the measured size is the wanted one within the tolerance.",
+          "type": "boolean"
+        },
+        "measuredMillimetres": {
+          "$ref": "#/$defs/signedLength"
+        },
+        "previousMillimetres": {
+          "$ref": "#/$defs/signedLength"
+        },
+        "quantity": {
+          "enum": [
+            "depth",
+            "diameter",
+            "distance",
+            "positionX",
+            "positionY",
+            "positionZ",
+            "sizeX",
+            "sizeY",
+            "sizeZ"
+          ]
+        },
+        "subject": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/facePairFeature"
+            },
+            {
+              "$ref": "#/$defs/holeFeature"
+            },
+            {
+              "$ref": "#/$defs/partFeature"
+            }
+          ]
+        },
+        "wantedMillimetres": {
+          "$ref": "#/$defs/signedLength"
+        }
+      },
+      "required": [
+        "isDone",
+        "quantity",
+        "subject",
+        "wantedMillimetres"
+      ],
+      "type": "object"
+    },
+    "changedFeature": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/faceFeature"
+        },
+        {
+          "$ref": "#/$defs/holeFeature"
+        },
+        {
+          "$ref": "#/$defs/partFeature"
+        }
+      ]
+    },
+    "faceFeature": {
+      "additionalProperties": false,
+      "description": "One face.",
+      "properties": {
+        "face": {
+          "$ref": "geometry.schema.json#/$defs/face"
+        },
+        "kind": {
+          "enum": [
+            "face"
+          ]
+        }
+      },
+      "required": [
+        "face",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "facePairFeature": {
+      "additionalProperties": false,
+      "description": "Two flat faces with a distance between them.",
+      "properties": {
+        "firstFace": {
+          "$ref": "geometry.schema.json#/$defs/planeFace"
+        },
+        "kind": {
+          "enum": [
+            "facePair"
+          ]
+        },
+        "secondFace": {
+          "$ref": "geometry.schema.json#/$defs/planeFace"
+        }
+      },
+      "required": [
+        "firstFace",
+        "kind",
+        "secondFace"
+      ],
+      "type": "object"
+    },
+    "featureChange": {
+      "additionalProperties": false,
+      "description": "Something that appeared, changed or disappeared. Without \"before\" it is new, and without \"after\" it is gone.",
+      "properties": {
+        "after": {
+          "$ref": "#/$defs/changedFeature"
+        },
+        "before": {
+          "$ref": "#/$defs/changedFeature"
+        }
+      },
+      "required": [],
+      "type": "object",
+      "minProperties": 1
+    },
+    "featureChanges": {
+      "items": {
+        "$ref": "#/$defs/featureChange"
+      },
+      "maxItems": 1500,
+      "type": "array"
+    },
+    "holeFeature": {
+      "additionalProperties": false,
+      "description": "One hole.",
+      "properties": {
+        "hole": {
+          "$ref": "geometry.schema.json#/$defs/hole"
+        },
+        "kind": {
+          "enum": [
+            "hole"
+          ]
+        }
+      },
+      "required": [
+        "hole",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "keptFeature": {
+      "additionalProperties": false,
+      "description": "Something that had to stay as it was.",
+      "properties": {
+        "feature": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/faceFeature"
+            },
+            {
+              "$ref": "#/$defs/holeFeature"
+            }
+          ]
+        },
+        "isKept": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "feature",
+        "isKept"
+      ],
+      "type": "object"
+    },
+    "partFeature": {
+      "additionalProperties": false,
+      "description": "The part as a whole.",
+      "properties": {
+        "boundingBox": {
+          "$ref": "geometry.schema.json#/$defs/boundingBox"
+        },
+        "kind": {
+          "enum": [
+            "part"
+          ]
+        },
+        "volumeCubicMillimetres": {
+          "$ref": "geometry.schema.json#/$defs/volume"
+        }
+      },
+      "required": [
+        "boundingBox",
+        "kind",
+        "volumeCubicMillimetres"
+      ],
+      "type": "object"
+    },
+    "signedLength": {
+      "description": "A length or a position in millimetres.",
+      "maximum": 400000,
+      "minimum": -400000,
+      "type": "number"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The result of a check. It holds no time and no random ID, so the same two files give the same receipt.",
+  "properties": {
+    "asked": {
+      "items": {
+        "$ref": "#/$defs/askedSize"
+      },
+      "maxItems": 100,
+      "type": "array"
+    },
+    "checkedBy": {
+      "description": "Only the checker may write \"pass\".",
+      "enum": [
+        "checker",
+        "quickCheck"
+      ]
+    },
+    "formatVersion": {
+      "description": "The version of this format.",
+      "enum": [
+        1
+      ]
+    },
+    "kept": {
+      "items": {
+        "$ref": "#/$defs/keptFeature"
+      },
+      "maxItems": 1500,
+      "type": "array"
+    },
+    "sideEffects": {
+      "$ref": "#/$defs/featureChanges",
+      "description": "What had to change along with what was asked."
+    },
+    "unexpected": {
+      "$ref": "#/$defs/featureChanges",
+      "description": "What changed without being asked."
+    },
+    "verdict": {
+      "enum": [
+        "couldNotVerify",
+        "fail",
+        "pass"
+      ]
+    },
+    "verdictReasons": {
+      "items": {
+        "enum": [
+          "askedSizeMissed",
+          "fileUnreadable",
+          "keptFeatureChanged",
+          "notComparable",
+          "notOneSolid",
+          "quickCheckOnly",
+          "timeLimit",
+          "unexpectedChange"
+        ]
+      },
+      "type": "array",
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "asked",
+    "checkedBy",
+    "formatVersion",
+    "kept",
+    "sideEffects",
+    "unexpected",
+    "verdict",
+    "verdictReasons"
+  ],
+  "type": "object",
+  "if": {
+    "properties": {
+      "checkedBy": {
+        "enum": [
+          "quickCheck"
+        ]
+      }
+    },
+    "required": [
+      "checkedBy"
+    ]
+  },
+  "then": {
+    "properties": {
+      "verdict": {
+        "enum": [
+          "couldNotVerify",
+          "fail"
+        ]
+      }
+    }
+  }
+}

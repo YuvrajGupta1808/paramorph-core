@@ -10,17 +10,31 @@ Code that two repos need will live here, and will not be copied between them. A 
 
 ### Works today
 
-No code yet. Apart from this README, the repo holds only shared setup files, such as the CI workflows (automatic checks on GitHub), the coding rules in `CLAUDE.md` and the template for plans.
+Two shared formats, as a .NET library in `src/Paramorph.Formats`:
+
+- **Part description:** what was measured on a part, such as its faces, its holes and its volume.
+- **Receipt:** the result of a check. It says what was asked for, what was kept, what changed along with it, and what changed without being asked.
+
+The rules of each format are in `schemas/` as JSON Schema, with good and bad examples in `schemas/examples/`. The library reads a text, checks it against the schema, and returns either the value or the first problem.
 
 ### Planned
 
+- The change request: which changes to a part an AI may ask for. It waits until it is settled how the AI builds new parts.
+- TypeScript types for the same formats, for the app.
 - The AI client. The requirement is that one change request runs from start to end on Gemini, through Google Cloud ([AI-7](https://github.com/YuvrajGupta1808/paramorph-studio/blob/develop/docs/product-requirements.md#ai-features)).
 - The connection to the app.
 - The retry loop: a change that fails its check goes back to the AI, up to a set number of tries ([CHG-7](https://github.com/YuvrajGupta1808/paramorph-studio/blob/develop/docs/product-requirements.md#chg-the-change-panel-stage-3)).
 
 ## Run and test
 
-There is nothing to run or test yet. The first code brings its build and test commands in the same pull request. Until then, CI checks only [the pull request itself](https://github.com/YuvrajGupta1808/paramorph-studio/blob/develop/standards/README.md#the-pipeline).
+This is a library, so there is nothing to start. To build and test it you need the .NET 10 SDK:
+
+```bash
+dotnet build
+dotnet test
+```
+
+The tests use no network. Besides them, CI checks [the pull request itself](https://github.com/YuvrajGupta1808/paramorph-studio/blob/develop/standards/README.md#the-pipeline).
 
 ## How it fits with the other repos
 

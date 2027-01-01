@@ -1,0 +1,330 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/YuvrajGupta1808/paramorph-core/schemas/geometry.schema.json",
+  "title": "Shapes that the formats share",
+  "$defs": {
+    "area": {
+      "description": "An area in square millimetres.",
+      "exclusiveMinimum": 0,
+      "maximum": 100000000000.0,
+      "type": "number"
+    },
+    "boundingBox": {
+      "additionalProperties": false,
+      "description": "The smallest box along the axes that holds the part.",
+      "properties": {
+        "maximumMillimetres": {
+          "$ref": "#/$defs/point"
+        },
+        "minimumMillimetres": {
+          "$ref": "#/$defs/point"
+        }
+      },
+      "required": [
+        "maximumMillimetres",
+        "minimumMillimetres"
+      ],
+      "type": "object"
+    },
+    "coneFace": {
+      "additionalProperties": false,
+      "description": "A face on a cone.",
+      "properties": {
+        "apexPointMillimetres": {
+          "$ref": "#/$defs/point"
+        },
+        "areaSquareMillimetres": {
+          "$ref": "#/$defs/area"
+        },
+        "axisDirection": {
+          "$ref": "#/$defs/direction"
+        },
+        "halfAngleDegrees": {
+          "exclusiveMaximum": 90,
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "id": {
+          "$ref": "#/$defs/faceId"
+        },
+        "kind": {
+          "enum": [
+            "cone"
+          ]
+        }
+      },
+      "required": [
+        "apexPointMillimetres",
+        "areaSquareMillimetres",
+        "axisDirection",
+        "halfAngleDegrees",
+        "id",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "coordinate": {
+      "description": "One coordinate in millimetres. Beyond this limit the app cannot draw a part exactly enough.",
+      "maximum": 100000,
+      "minimum": -100000,
+      "type": "number"
+    },
+    "cylinderFace": {
+      "additionalProperties": false,
+      "description": "A face on a cylinder.",
+      "properties": {
+        "areaSquareMillimetres": {
+          "$ref": "#/$defs/area"
+        },
+        "axisDirection": {
+          "$ref": "#/$defs/direction"
+        },
+        "axisPointMillimetres": {
+          "$ref": "#/$defs/point"
+        },
+        "diameterMillimetres": {
+          "$ref": "#/$defs/length"
+        },
+        "id": {
+          "$ref": "#/$defs/faceId"
+        },
+        "kind": {
+          "enum": [
+            "cylinder"
+          ]
+        }
+      },
+      "required": [
+        "areaSquareMillimetres",
+        "axisDirection",
+        "axisPointMillimetres",
+        "diameterMillimetres",
+        "id",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "direction": {
+      "description": "A direction of length 1, as X, Y and Z.",
+      "items": {
+        "maximum": 1,
+        "minimum": -1,
+        "type": "number"
+      },
+      "maxItems": 3,
+      "minItems": 3,
+      "type": "array"
+    },
+    "face": {
+      "description": "One face of a part. Several faces may lie on one surface.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/coneFace"
+        },
+        {
+          "$ref": "#/$defs/cylinderFace"
+        },
+        {
+          "$ref": "#/$defs/otherFace"
+        },
+        {
+          "$ref": "#/$defs/planeFace"
+        },
+        {
+          "$ref": "#/$defs/sphereFace"
+        },
+        {
+          "$ref": "#/$defs/torusFace"
+        }
+      ]
+    },
+    "faceId": {
+      "description": "Names a face within one file only.",
+      "pattern": "^face-[1-9][0-9]{0,3}$",
+      "type": "string"
+    },
+    "hole": {
+      "additionalProperties": false,
+      "description": "A round hole with one diameter.",
+      "properties": {
+        "axisDirection": {
+          "$ref": "#/$defs/direction"
+        },
+        "axisPointMillimetres": {
+          "$ref": "#/$defs/point"
+        },
+        "depthMillimetres": {
+          "$ref": "#/$defs/length"
+        },
+        "diameterMillimetres": {
+          "$ref": "#/$defs/length"
+        },
+        "id": {
+          "$ref": "#/$defs/holeId"
+        },
+        "isThrough": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "axisDirection",
+        "axisPointMillimetres",
+        "depthMillimetres",
+        "diameterMillimetres",
+        "id",
+        "isThrough"
+      ],
+      "type": "object"
+    },
+    "holeId": {
+      "description": "Names a hole within one file only.",
+      "pattern": "^hole-[1-9][0-9]{0,2}$",
+      "type": "string"
+    },
+    "length": {
+      "description": "A length in millimetres.",
+      "exclusiveMinimum": 0,
+      "maximum": 400000,
+      "type": "number"
+    },
+    "otherFace": {
+      "additionalProperties": false,
+      "description": "A face on any other surface, such as a free form.",
+      "properties": {
+        "areaSquareMillimetres": {
+          "$ref": "#/$defs/area"
+        },
+        "id": {
+          "$ref": "#/$defs/faceId"
+        },
+        "kind": {
+          "enum": [
+            "other"
+          ]
+        }
+      },
+      "required": [
+        "areaSquareMillimetres",
+        "id",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "planeFace": {
+      "additionalProperties": false,
+      "description": "A flat face.",
+      "properties": {
+        "areaSquareMillimetres": {
+          "$ref": "#/$defs/area"
+        },
+        "id": {
+          "$ref": "#/$defs/faceId"
+        },
+        "kind": {
+          "enum": [
+            "plane"
+          ]
+        },
+        "normal": {
+          "$ref": "#/$defs/direction"
+        },
+        "pointMillimetres": {
+          "$ref": "#/$defs/point"
+        }
+      },
+      "required": [
+        "areaSquareMillimetres",
+        "id",
+        "kind",
+        "normal",
+        "pointMillimetres"
+      ],
+      "type": "object"
+    },
+    "point": {
+      "description": "A place, as X, Y and Z in millimetres.",
+      "items": {
+        "$ref": "#/$defs/coordinate"
+      },
+      "maxItems": 3,
+      "minItems": 3,
+      "type": "array"
+    },
+    "sphereFace": {
+      "additionalProperties": false,
+      "description": "A face on a sphere.",
+      "properties": {
+        "areaSquareMillimetres": {
+          "$ref": "#/$defs/area"
+        },
+        "centrePointMillimetres": {
+          "$ref": "#/$defs/point"
+        },
+        "diameterMillimetres": {
+          "$ref": "#/$defs/length"
+        },
+        "id": {
+          "$ref": "#/$defs/faceId"
+        },
+        "kind": {
+          "enum": [
+            "sphere"
+          ]
+        }
+      },
+      "required": [
+        "areaSquareMillimetres",
+        "centrePointMillimetres",
+        "diameterMillimetres",
+        "id",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "torusFace": {
+      "additionalProperties": false,
+      "description": "A face on a ring.",
+      "properties": {
+        "areaSquareMillimetres": {
+          "$ref": "#/$defs/area"
+        },
+        "axisDirection": {
+          "$ref": "#/$defs/direction"
+        },
+        "centrePointMillimetres": {
+          "$ref": "#/$defs/point"
+        },
+        "id": {
+          "$ref": "#/$defs/faceId"
+        },
+        "kind": {
+          "enum": [
+            "torus"
+          ]
+        },
+        "majorDiameterMillimetres": {
+          "$ref": "#/$defs/length"
+        },
+        "minorDiameterMillimetres": {
+          "$ref": "#/$defs/length"
+        }
+      },
+      "required": [
+        "areaSquareMillimetres",
+        "axisDirection",
+        "centrePointMillimetres",
+        "id",
+        "kind",
+        "majorDiameterMillimetres",
+        "minorDiameterMillimetres"
+      ],
+      "type": "object"
+    },
+    "volume": {
+      "description": "A volume in cubic millimetres.",
+      "exclusiveMinimum": 0,
+      "maximum": 1e+16,
+      "type": "number"
+    }
+  }
+}

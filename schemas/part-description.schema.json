@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/YuvrajGupta1808/paramorph-core/schemas/part-description.schema.json",
+  "title": "Part description",
+  "additionalProperties": false,
+  "description": "What was measured on one part. It holds no name and no text from the part's file.",
+  "properties": {
+    "boundingBox": {
+      "$ref": "geometry.schema.json#/$defs/boundingBox"
+    },
+    "faces": {
+      "items": {
+        "$ref": "geometry.schema.json#/$defs/face"
+      },
+      "maxItems": 1000,
+      "minItems": 1,
+      "type": "array"
+    },
+    "formatVersion": {
+      "description": "The version of this format.",
+      "enum": [
+        1
+      ]
+    },
+    "holes": {
+      "items": {
+        "$ref": "geometry.schema.json#/$defs/hole"
+      },
+      "maxItems": 500,
+      "type": "array"
+    },
+    "volumeCubicMillimetres": {
+      "$ref": "geometry.schema.json#/$defs/volume"
+    }
+  },
+  "required": [
+    "boundingBox",
+    "faces",
+    "formatVersion",
+    "holes",
+    "volumeCubicMillimetres"
+  ],
+  "type": "object"
+}
