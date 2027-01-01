@@ -14,8 +14,8 @@ No code yet. Apart from this README, the repo holds only shared setup files, suc
 
 ### Planned
 
-- The connection to the app.
 - The AI client. The requirement is that one change request runs from start to end on Gemini, through Google Cloud ([AI-7](https://github.com/YuvrajGupta1808/paramorph-studio/blob/develop/docs/product-requirements.md#ai-features)).
+- The connection to the app.
 - The retry loop: a change that fails its check goes back to the AI, up to a set number of tries ([CHG-7](https://github.com/YuvrajGupta1808/paramorph-studio/blob/develop/docs/product-requirements.md#chg-the-change-panel-stage-3)).
 
 ## Run and test
