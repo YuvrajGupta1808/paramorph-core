@@ -4,7 +4,7 @@
 - Status: On hold since 2027-01-01
 - Started: 2027-01-01
 
-This is core's part of the work. The order across the repos is in [Core and the first AI change](https://github.com/YuvrajGupta1808/paramorph-studio/blob/docs/core-and-ai-plan/.plans/core-and-ai.md).
+This is core's part of the work. The order across the repos is in [Core and the first AI change](https://github.com/YuvrajGupta1808/paramorph-studio/blob/develop/.plans/core-and-ai.md).
 
 ## Goal
 

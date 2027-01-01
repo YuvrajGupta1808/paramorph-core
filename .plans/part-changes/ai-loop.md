@@ -114,7 +114,7 @@ With a fake AI client that returns prepared answers:
 - The quick check never returns `pass`, tested over all prepared cases.
 - A step after the last one is an error, and so is a try with the wrong number.
 
-The prepared descriptions are example files written by hand from the sizes of three parts: the plate, the plate with rounded corners and the bracket in the [plan of the app](https://github.com/YuvrajGupta1808/paramorph-app/blob/docs/part-changes-plan/.plans/part-changes.md#tried). Nothing in them comes from the app. Whether the app measures the same is tested [before the panel is built](https://github.com/YuvrajGupta1808/paramorph-app/blob/docs/part-changes-plan/.plans/part-changes.md#core-and-app-together).
+The prepared descriptions are example files written by hand from the sizes of three parts: the plate, the plate with rounded corners and the bracket in the [plan of the app](https://github.com/YuvrajGupta1808/paramorph-app/blob/develop/.plans/part-changes.md#tried). Nothing in them comes from the app. Whether the app measures the same is tested [before the panel is built](https://github.com/YuvrajGupta1808/paramorph-app/blob/develop/.plans/part-changes.md#core-and-app-together).
 
 ## What can go wrong
 

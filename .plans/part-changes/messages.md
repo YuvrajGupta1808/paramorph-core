@@ -1,6 +1,6 @@
 # Messages to the app
 
-Part of [Changing a part in plain words](../part-changes.md). The app asks and the server answers, over HTTP. Core holds the messages, and the routes are in the [plan of the server](https://github.com/YuvrajGupta1808/paramorph-server/blob/docs/part-changes-plan/.plans/part-changes.md#routes).
+Part of [Changing a part in plain words](../part-changes.md). The app asks and the server answers, over HTTP. Core holds the messages, and the routes are in the [plan of the server](https://github.com/YuvrajGupta1808/paramorph-server/blob/develop/.plans/part-changes.md#routes).
 
 ## The messages
 

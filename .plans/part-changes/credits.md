@@ -1,6 +1,6 @@
 # The call that checks credits
 
-Part of [Changing a part in plain words](../part-changes.md). The balance, its table and its rules are in `paramorph-identity`, in the [credits part of the sign-in plan](https://github.com/YuvrajGupta1808/paramorph-studio/blob/docs/sign-in-and-credits-plan/.plans/sign-in-and-credits/credits.md).
+Part of [Changing a part in plain words](../part-changes.md). The balance, its table and its rules are in `paramorph-identity`, in the [credits part of the sign-in plan](https://github.com/YuvrajGupta1808/paramorph-studio/blob/develop/.plans/sign-in-and-credits/credits.md).
 
 ## The interface
 
@@ -45,7 +45,7 @@ public interface ICreditCheck
 | `Allowed`, `OutOfCredits`, `Unavailable` | `Used`, `OutOfCredits`, `Unavailable` |
 | `GiveBackAsync(changeId)` | `ReturnCreditAsync(accountId, changeId)` |
 
-The server starts with `UncountedCredits` only on one computer. The [plan of the server](https://github.com/YuvrajGupta1808/paramorph-server/blob/docs/part-changes-plan/.plans/part-changes.md#safety-on-one-computer) says how it makes sure of that.
+The server starts with `UncountedCredits` only on one computer. The [plan of the server](https://github.com/YuvrajGupta1808/paramorph-server/blob/develop/.plans/part-changes.md#safety-on-one-computer) says how it makes sure of that.
 
 ## Difference from the sign-in plan
 
