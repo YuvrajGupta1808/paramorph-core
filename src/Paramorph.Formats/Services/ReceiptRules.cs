@@ -20,11 +20,38 @@ internal sealed class ReceiptRules : IFormatRules<Receipt>
 
     /// <inheritdoc />
     public string? FindBrokenRule(Receipt value) =>
-        ListRules.FindBrokenEntry(value.Asked, AskedLocation, askedSize => !IsSound(askedSize))
+        FindBrokenAskedSize(value.Asked)
         ?? FindBrokenKeptFeature(value.Kept)
-        ?? ListRules.FindBrokenEntry(value.SideEffects, SideEffectsLocation, change => !IsSound(change))
-        ?? ListRules.FindBrokenEntry(value.Unexpected, UnexpectedLocation, change => !IsSound(change))
+        ?? FindBrokenChange(value)
         ?? FindKeptFeatureThatChanged(value);
+
+    private static string? FindBrokenAskedSize(IReadOnlyList<AskedSize> asked)
+    {
+        var knownSizes = new HashSet<(SizeQuantity, string)>();
+        return ListRules.FindBrokenEntry(
+            asked,
+            AskedLocation,
+            askedSize => !IsSound(askedSize) || !knownSizes.Add((askedSize.Quantity, NameSubject(askedSize.Subject))));
+    }
+
+    // The two faces of a distance are the same pair in either order. The part as a whole has no ID.
+    private static string NameSubject(Feature subject) => subject is FacePairFeature pair
+        ? string.Join(' ', new[] { pair.FirstFace.Id, pair.SecondFace.Id }.Order(StringComparer.Ordinal))
+        : FindId(subject) ?? string.Empty;
+
+    // A thing changes in one way only, so it stands in one entry of the two lists of changes.
+    private static string? FindBrokenChange(Receipt value)
+    {
+        var knownBefore = new HashSet<string>(StringComparer.Ordinal);
+        var knownAfter = new HashSet<string>(StringComparer.Ordinal);
+        bool IsBroken(FeatureChange change) =>
+            !IsSound(change) || IsRepeated(change.Before, knownBefore) || IsRepeated(change.After, knownAfter);
+        return ListRules.FindBrokenEntry(value.SideEffects, SideEffectsLocation, IsBroken)
+            ?? ListRules.FindBrokenEntry(value.Unexpected, UnexpectedLocation, IsBroken);
+    }
+
+    private static bool IsRepeated(Feature? feature, HashSet<string> knownIds) =>
+        feature is not null && !knownIds.Add(FindId(feature) ?? string.Empty);
 
     private static string? FindBrokenKeptFeature(IReadOnlyList<KeptFeature> kept)
     {
@@ -70,12 +97,7 @@ internal sealed class ReceiptRules : IFormatRules<Receipt>
     private static bool IsSound(AskedSize askedSize) =>
         GeometryRules.IsSound(askedSize.Subject) && askedSize.IsDone == HasWantedSize(askedSize);
 
-    private static bool IsSound(FeatureChange change) =>
-        IsSoundOrEmpty(change.After) && IsSoundOrEmpty(change.Before) && IsOfOneKind(change);
-
-    // A hole that is gone and a face that is new are two entries, so one entry never changes its kind.
-    private static bool IsOfOneKind(FeatureChange change) =>
-        change.After is null || change.Before is null || change.After.GetType() == change.Before.GetType();
+    private static bool IsSound(FeatureChange change) => IsSoundOrEmpty(change.After) && IsSoundOrEmpty(change.Before);
 
     private static bool HasWantedSize(AskedSize askedSize) =>
         askedSize.MeasuredMillimetres is { } measuredMillimetres

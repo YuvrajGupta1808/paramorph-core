@@ -26,7 +26,7 @@ The issue names the receipt and the change request. The part description is adde
 
 | Path | Holds |
 | --- | --- |
-| `schemas/` | One JSON Schema file (draft 2020-12) for each format. Every rule that a schema can express is written here and nowhere else |
+| `schemas/` | One JSON Schema file (draft 2020-12) for each format. The rules of a format are written here. What a schema cannot say, or only clumsily, such as the direction of a hole, is checked in C#, and the schema names it in a description |
 | `schemas/examples/<format>/valid/` and `invalid/` | Example files. The tests of every repo read the same ones |
 | `src/Paramorph.Formats/` | The .NET types and the class that reads and checks a format |
 | `typescript/` | The TypeScript types, generated from the schemas |
@@ -112,7 +112,7 @@ What the app measured. Every face and hole gets an ID, which holds for this one 
 - Each entry under `asked` is one size: what was wanted, what was measured and what it was before. A moved hole has one entry for each of X, Y and Z. A new part has no size before.
 - `subject` is the hole, the two faces or the part that has the size. It is shown as it was before the change, and a new part as it is now.
 - `quantity` is the diameter, depth or position of a hole, the distance between two flat faces, or the size of the whole part.
-- Each face or hole is listed under `kept` once.
+- Each face or hole is listed under `kept` once, and each size under `asked` once. A face, a hole or the part stands in one entry of `sideEffects` and `unexpected` only.
 - A feature with `isKept` true stands neither under `sideEffects` nor under `unexpected`, and it is not a hole under `asked` whose size changed by more than 0.001 mm. One with `isKept` false may stand there too, and does not have to.
 - A position is that coordinate of the hole's `axisPointMillimetres`. This is the end with the smaller Z, then Y, then X, so that two writers give the same number. The direction of the hole leads away from that end, and a direction that does not is refused.
 - Whether `previousMillimetres` or `measuredMillimetres` fits the shape in `subject` is not checked. How a distance or an end of a hole is measured belongs to whoever measures.

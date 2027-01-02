@@ -1,6 +1,7 @@
 using Paramorph.Formats.Models;
 using Paramorph.Formats.Services;
 using Paramorph.Formats.Tests.Utils;
+using System.Text;
 using System.Text.Json.Nodes;
 
 namespace Paramorph.Formats.Tests.Services;
@@ -16,6 +17,7 @@ public sealed class ReceiptFormatTests
     public static TheoryData<string, FormatProblemKind, string> InvalidExamples => new()
     {
         { "asked-hole-with-a-wrong-direction", FormatProblemKind.BrokenRule, "/asked/0" },
+        { "asked-size-given-twice", FormatProblemKind.BrokenRule, "/asked/1" },
         { "change-without-before-and-after", FormatProblemKind.SchemaMismatch, "/unexpected/0" },
         { "depth-of-a-whole-part", FormatProblemKind.SchemaMismatch, "/asked/0/subject/volumeCubicMillimetres" },
         { "distance-from-a-round-face", FormatProblemKind.SchemaMismatch, "/asked/0/subject/firstFace/axisPointMillimetres" },
@@ -56,7 +58,8 @@ public sealed class ReceiptFormatTests
         { "reason-without-an-unexpected-change", FormatProblemKind.SchemaMismatch, "/unexpected" },
         { "reason-without-an-unmeasured-size", FormatProblemKind.SchemaMismatch, "/asked" },
         { "same-reason-twice", FormatProblemKind.SchemaMismatch, "/verdictReasons" },
-        { "side-effect-that-changes-its-kind", FormatProblemKind.BrokenRule, "/sideEffects/0" },
+        { "side-effect-listed-twice", FormatProblemKind.BrokenRule, "/sideEffects/4" },
+        { "side-effect-that-changes-its-kind", FormatProblemKind.SchemaMismatch, "/sideEffects/0/before/kind" },
         { "side-effect-with-a-wrong-direction", FormatProblemKind.BrokenRule, "/sideEffects/0" },
         { "size-not-measured-without-its-reason", FormatProblemKind.SchemaMismatch, "/asked/0/measuredMillimetres" },
         { "size-without-a-quantity", FormatProblemKind.SchemaMismatch, "/asked/0/quantity" },
@@ -138,7 +141,7 @@ public sealed class ReceiptFormatTests
         var receipt = ExampleFiles.ReadNode(Format, listName == "sideEffects" ? "thicker-plate-with-side-effect" : "failed-change");
         var entry = receipt[listName]![0]!;
         receipt[listName] = new JsonArray(
-            [.. Enumerable.Range(1, entryCount).Select(number => listName == "kept" ? BuildKeptFace(number) : entry.DeepClone())]);
+            [.. Enumerable.Range(1, entryCount).Select(number => BuildEntry(listName, entry, number))]);
 
         var result = _format.Read(ExampleFiles.ToText(receipt));
 
@@ -156,7 +159,7 @@ public sealed class ReceiptFormatTests
         var largest = failedChange with
         {
             Kept = [.. Enumerable.Range(1, 1500).Select(number => new KeptFeature(WithFaceId(feature, number), false))],
-            Unexpected = [.. Enumerable.Repeat(new FeatureChange(After: feature), 3001)],
+            Unexpected = [.. Enumerable.Range(1, 3001).Select(number => new FeatureChange(After: WithFaceId(feature, number)))],
         };
 
         var text = _format.Write(largest);
@@ -234,6 +237,18 @@ public sealed class ReceiptFormatTests
     }
 
     [Theory]
+    [InlineData("\\u006bind")]
+    [InlineData("k\\u0069nd")]
+    public void Read_ReturnsAnAnswer_WhenTheKindIsWrittenWithEscapes(string writtenName)
+    {
+        var text = Encoding.UTF8.GetString(ExampleFiles.Read(Format, "valid", "changed-hole-from-quick-check"));
+
+        var result = _format.Read(Encoding.UTF8.GetBytes(text.Replace("\"kind\"", $"\"{writtenName}\"", StringComparison.Ordinal)));
+
+        Assert.True(result.IsValid, result.Problem?.ToString());
+    }
+
+    [Theory]
     [InlineData("firstFace")]
     [InlineData("secondFace")]
     public void Read_RefusesADistance_WhenAFaceHasAWrongDirection(string faceName)
@@ -260,15 +275,26 @@ public sealed class ReceiptFormatTests
         Assert.Equal(new FormatProblem(FormatProblemKind.SchemaMismatch, expectedLocation), result.Problem);
     }
 
-    // A kept list names each face once, so every entry needs an ID of its own.
-    private static JsonNode BuildKeptFace(int number) => new JsonObject
+    // A list names each thing once, so every entry needs an ID of its own.
+    private static JsonNode BuildEntry(string listName, JsonNode firstEntry, int number)
     {
-        ["feature"] = new JsonObject
+        switch (listName)
         {
-            ["face"] = new JsonObject { ["areaSquareMillimetres"] = 1, ["id"] = $"face-{number}", ["kind"] = "other" },
-            ["kind"] = "face",
-        },
-        ["isKept"] = false,
+            case "asked":
+                var askedSize = firstEntry.DeepClone();
+                askedSize["subject"]!["hole"]!["id"] = $"hole-{number}";
+                return askedSize;
+            case "kept":
+                return new JsonObject { ["feature"] = BuildFaceFeature(number), ["isKept"] = false };
+            default:
+                return new JsonObject { ["after"] = BuildFaceFeature(number) };
+        }
+    }
+
+    private static JsonObject BuildFaceFeature(int number) => new()
+    {
+        ["face"] = new JsonObject { ["areaSquareMillimetres"] = 1, ["id"] = $"face-{number}", ["kind"] = "other" },
+        ["kind"] = "face",
     };
 
     private static FaceFeature WithFaceId(FaceFeature feature, int number) =>
