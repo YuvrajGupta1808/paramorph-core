@@ -19,6 +19,7 @@ public sealed class ReceiptFormatTests
         { "asked-distance-given-twice", FormatProblemKind.BrokenRule, "/asked/1" },
         { "asked-hole-with-a-wrong-direction", FormatProblemKind.BrokenRule, "/asked/0" },
         { "asked-size-given-twice", FormatProblemKind.BrokenRule, "/asked/1" },
+        { "change-of-nothing-but-the-id", FormatProblemKind.BrokenRule, "/sideEffects/0" },
         { "change-that-changes-nothing", FormatProblemKind.BrokenRule, "/sideEffects/0" },
         { "change-without-before-and-after", FormatProblemKind.SchemaMismatch, "/unexpected/0" },
         { "depth-of-a-whole-part", FormatProblemKind.SchemaMismatch, "/asked/0/subject/volumeCubicMillimetres" },
@@ -277,6 +278,23 @@ public sealed class ReceiptFormatTests
         var result = _format.Read(ExampleFiles.ToText(receipt));
 
         Assert.Equal(new FormatProblem(FormatProblemKind.BrokenRule, "/unexpected/2"), result.Problem);
+    }
+
+    [Theory]
+    [InlineData(400, false)]
+    [InlineData(300, true)]
+    public void Read_AcceptsAChangedFace_OnlyWhenMoreThanItsIdDiffers(double areaAfter, bool isAccepted)
+    {
+        var receipt = ExampleFiles.ReadNode(Format, "thicker-plate-with-side-effect");
+        var before = BuildFaceFeature(1);
+        var after = BuildFaceFeature(2);
+        before["face"]!["areaSquareMillimetres"] = 400;
+        after["face"]!["areaSquareMillimetres"] = areaAfter;
+        receipt["sideEffects"]![0] = new JsonObject { ["after"] = after, ["before"] = before };
+
+        var result = _format.Read(ExampleFiles.ToText(receipt));
+
+        Assert.Equal(isAccepted, result.IsValid);
     }
 
     [Theory]

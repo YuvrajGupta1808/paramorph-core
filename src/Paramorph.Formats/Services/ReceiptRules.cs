@@ -99,7 +99,15 @@ internal sealed class ReceiptRules : IFormatRules<Receipt>
 
     // Something is on at least one side, so two equal sides say that nothing changed.
     private static bool IsSound(FeatureChange change) =>
-        change.After != change.Before && IsSoundOrEmpty(change.After) && IsSoundOrEmpty(change.Before);
+        !IsSameBesidesId(change.Before, change.After) && IsSoundOrEmpty(change.After) && IsSoundOrEmpty(change.Before);
+
+    // Each of the two files numbers its faces and holes for itself, so a new ID alone is no change.
+    private static bool IsSameBesidesId(Feature? before, Feature? after) => (before, after) switch
+    {
+        (FaceFeature first, FaceFeature second) => first.Face == (second.Face with { Id = first.Face.Id }),
+        (HoleFeature first, HoleFeature second) => first.Hole == (second.Hole with { Id = first.Hole.Id }),
+        _ => before == after,
+    };
 
     private static bool HasWantedSize(AskedSize askedSize) =>
         askedSize.MeasuredMillimetres is { } measuredMillimetres
