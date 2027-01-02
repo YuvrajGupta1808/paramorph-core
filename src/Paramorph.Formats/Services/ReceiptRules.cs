@@ -8,6 +8,9 @@ internal sealed class ReceiptRules : IFormatRules<Receipt>
     // Ten times finer than the smallest change that a person can ask for, which is 0.01 mm.
     private const double DoneToleranceMillimetres = 0.001;
 
+    // 20.001 minus 20 is a little more than 0.001 in binary numbers. This is far below any size that counts.
+    private const double RoundingMillimetres = 1e-9;
+
     /// <inheritdoc />
     public string? FindBrokenRule(Receipt value) =>
         ListRules.FindBrokenEntry(value.Asked, "/asked", askedSize => !IsSound(askedSize))
@@ -43,7 +46,7 @@ internal sealed class ReceiptRules : IFormatRules<Receipt>
 
     private static bool HasWantedSize(AskedSize askedSize) =>
         askedSize.MeasuredMillimetres is { } measuredMillimetres
-        && Math.Abs(measuredMillimetres - askedSize.WantedMillimetres) <= DoneToleranceMillimetres;
+        && Math.Abs(measuredMillimetres - askedSize.WantedMillimetres) <= DoneToleranceMillimetres + RoundingMillimetres;
 
     private static bool IsSoundOrEmpty(Feature? feature) => feature is null || GeometryRules.IsSound(feature);
 }

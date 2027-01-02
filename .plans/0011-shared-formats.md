@@ -18,7 +18,7 @@ The issue names the receipt and the change request. The part description is adde
 ## Out of scope
 
 - Measuring a part (app) and comparing two parts (checker).
-- The change request. It lists the changes that an AI may ask for. The owner decided on 2027-01-01 that the AI builds new parts before it changes STEP files, so the list waits for that design. #11 stays open until it is there.
+- The change request. It lists the changes that an AI may ask for. The owner decided on 2027-01-01 that the AI builds new parts before it changes STEP files, so it waits for that design and gets a plan of its own. #11 stays open until it is there.
 
 ## Approach
 
@@ -112,7 +112,10 @@ What the app measured. Every face and hole gets an ID, which holds for this one 
 - Each entry under `asked` is one size: what was wanted, what was measured and what it was before. A moved hole has one entry for each of X, Y and Z. A new part has no size before.
 - `subject` is the hole, the two faces or the part that has the size. It is shown as it was before the change, and a new part as it is now.
 - `quantity` is the diameter, depth or position of a hole, the distance between two flat faces, or the size of the whole part.
-- What is listed as kept stands neither under `sideEffects` nor under `unexpected`.
+- A feature with `isKept` true stands neither under `sideEffects` nor under `unexpected`. One with `isKept` false may stand there too, and does not have to.
+- A position is that coordinate of the hole's `axisPointMillimetres`. This is the end with the smaller Z, then Y, then X, so that two writers give the same number.
+- Whether `previousMillimetres` or `measuredMillimetres` fits the shape in `subject` is not checked. How a distance or an end of a hole is measured belongs to whoever measures.
+- At most 100 sizes can be asked for, which covers 20 holes with four sizes each.
 - `sideEffects` holds what had to change along with it, such as a hole that got deeper in a thicker plate.
 - `unexpected` holds everything else that changed, as it was before and as it is now. One without "before" is new, and one without "after" is gone. A receipt with an entry there is always a `fail`. The list has room for every face and hole of two parts with nothing in common.
 - The receipt has no time and no random ID, so that the same two files give the same receipt (CHK-5).
@@ -136,7 +139,6 @@ The example shortens `hole`. The real one holds its position and size too.
 
 - [x] The part description and the receipt in .NET, with their examples
 - [ ] The TypeScript types for the app, made from the same schemas
-- [ ] The change request, once the AI part is designed
 
 The next merge into `main` releases the first version, whichever step is done by then. Before that merge, the sync of the shared files has to bring the MIT `LICENSE` file.
 

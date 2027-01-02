@@ -109,6 +109,8 @@ public sealed class PartDescriptionFormatTests
     [InlineData("0.577350, 0.577350, 0.577350", true)]
     [InlineData("0, 0, 0.999991", true)]
     [InlineData("0, 0, 0.999989", false)]
+    [InlineData("0, 0, 1.000009", true)]
+    [InlineData("0, 0, 1.000011", false)]
     public void Read_AcceptsADirection_WithinTheTolerance(string direction, bool isAccepted)
     {
         var description = ReadNode("every-kind-of-face");
@@ -228,6 +230,8 @@ public sealed class PartDescriptionFormatTests
     [Theory]
     [InlineData("unknownField")]
     [InlineData("5551234")]
+    [InlineData("value")]
+    [InlineData("location")]
     [InlineData("0")]
     public void Read_DoesNotRepeatUnknownText_InTheLocation(string unknownName)
     {

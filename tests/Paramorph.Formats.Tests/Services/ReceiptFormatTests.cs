@@ -20,6 +20,7 @@ public sealed class ReceiptFormatTests
         { "change-without-before-and-after", FormatProblemKind.SchemaMismatch, "/unexpected/0" },
         { "depth-of-a-whole-part", FormatProblemKind.SchemaMismatch, "/asked/0/subject/volumeCubicMillimetres" },
         { "distance-from-a-round-face", FormatProblemKind.SchemaMismatch, "/asked/0/subject/firstFace/axisPointMillimetres" },
+        { "distance-of-a-hole", FormatProblemKind.SchemaMismatch, "/asked/0/subject/secondFace" },
         { "done-with-a-wrong-size", FormatProblemKind.BrokenRule, "/asked/0" },
         { "done-without-a-measured-size", FormatProblemKind.SchemaMismatch, "/asked/0/measuredMillimetres" },
         { "fail-without-a-mistake", FormatProblemKind.SchemaMismatch, "/verdictReasons" },
@@ -36,6 +37,7 @@ public sealed class ReceiptFormatTests
         { "not-verified-with-a-mistake-as-reason", FormatProblemKind.SchemaMismatch, "/verdictReasons/0" },
         { "not-verified-with-an-unexpected-change", FormatProblemKind.SchemaMismatch, "/unexpected" },
         { "not-verified-without-a-reason", FormatProblemKind.SchemaMismatch, "/verdictReasons" },
+        { "outer-size-of-a-hole", FormatProblemKind.SchemaMismatch, "/asked/0/subject/volumeCubicMillimetres" },
         { "pass-from-the-quick-check", FormatProblemKind.SchemaMismatch, "/verdict" },
         { "pass-with-a-changed-kept-hole", FormatProblemKind.SchemaMismatch, "/kept/0/isKept" },
         { "pass-with-a-missed-size", FormatProblemKind.SchemaMismatch, "/asked/0/isDone" },
@@ -43,6 +45,7 @@ public sealed class ReceiptFormatTests
         { "pass-with-a-size-not-measured", FormatProblemKind.SchemaMismatch, "/asked/0/measuredMillimetres" },
         { "pass-with-an-unexpected-change", FormatProblemKind.SchemaMismatch, "/unexpected" },
         { "pass-without-a-check", FormatProblemKind.SchemaMismatch, "" },
+        { "position-of-a-whole-part", FormatProblemKind.SchemaMismatch, "/asked/0/subject/volumeCubicMillimetres" },
         { "quick-check-only-from-the-checker", FormatProblemKind.SchemaMismatch, "/checkedBy" },
         { "reason-without-a-changed-kept-hole", FormatProblemKind.SchemaMismatch, "/kept" },
         { "reason-without-a-missed-size", FormatProblemKind.SchemaMismatch, "/asked" },
@@ -51,6 +54,7 @@ public sealed class ReceiptFormatTests
         { "same-reason-twice", FormatProblemKind.SchemaMismatch, "/verdictReasons" },
         { "side-effect-with-a-wrong-direction", FormatProblemKind.BrokenRule, "/sideEffects/0" },
         { "size-not-measured-without-its-reason", FormatProblemKind.SchemaMismatch, "/asked/0/measuredMillimetres" },
+        { "size-without-a-quantity", FormatProblemKind.SchemaMismatch, "/asked/0/quantity" },
         { "time-of-the-check", FormatProblemKind.SchemaMismatch, "" },
         { "unexpected-box-turned-inside-out", FormatProblemKind.BrokenRule, "/unexpected/3" },
         { "unknown-verdict", FormatProblemKind.SchemaMismatch, "/verdict" },
@@ -132,16 +136,55 @@ public sealed class ReceiptFormatTests
     }
 
     [Theory]
-    [InlineData(12.001, true)]
-    [InlineData(12.0011, false)]
-    public void Read_AcceptsADoneSize_WithinTheTolerance(double measuredMillimetres, bool isAccepted)
+    [InlineData(12, 12.001, true)]
+    [InlineData(12, 12.0011, false)]
+    [InlineData(20, 20.001, true)]
+    [InlineData(100, 100.001, true)]
+    [InlineData(100, 100.0011, false)]
+    public void Read_AcceptsADoneSize_WithinTheTolerance(double wantedMillimetres, double measuredMillimetres, bool isAccepted)
     {
         var receipt = ReadNode("changed-hole-from-quick-check");
+        receipt["asked"]![0]!["wantedMillimetres"] = wantedMillimetres;
         receipt["asked"]![0]!["measuredMillimetres"] = measuredMillimetres;
 
         var result = _format.Read(Encoding.UTF8.GetBytes(receipt.ToJsonString()));
 
         Assert.Equal(isAccepted, result.IsValid);
+    }
+
+    [Fact]
+    public void Read_NamesTheKind_OfAWrongSubject()
+    {
+        var receipt = ReadNode("changed-hole-from-quick-check");
+        receipt["kept"]![0]!["feature"]!["kind"] = "edge";
+
+        var result = _format.Read(Encoding.UTF8.GetBytes(receipt.ToJsonString()));
+
+        Assert.StartsWith("/kept/0/feature", result.Problem!.Location, StringComparison.Ordinal);
+    }
+
+    // A length is above zero, and a position stays within the limit of the coordinates.
+    [Theory]
+    [InlineData("changed-hole-from-quick-check", "measuredMillimetres", -1)]
+    [InlineData("changed-hole-from-quick-check", "previousMillimetres", -1)]
+    [InlineData("changed-hole-from-quick-check", "wantedMillimetres", -1)]
+    [InlineData("hole-moved-below-zero", "measuredMillimetres", 100_001)]
+    [InlineData("hole-moved-below-zero", "previousMillimetres", 100_001)]
+    [InlineData("hole-moved-below-zero", "wantedMillimetres", 100_001)]
+    [InlineData("new-part-that-passes", "measuredMillimetres", -1)]
+    [InlineData("new-part-that-passes", "previousMillimetres", -1)]
+    [InlineData("new-part-that-passes", "wantedMillimetres", -1)]
+    [InlineData("thicker-plate-with-side-effect", "measuredMillimetres", -1)]
+    [InlineData("thicker-plate-with-side-effect", "previousMillimetres", -1)]
+    [InlineData("thicker-plate-with-side-effect", "wantedMillimetres", -1)]
+    public void Read_RefusesASize_OutsideTheRangeOfItsQuantity(string exampleName, string fieldName, double millimetres)
+    {
+        var receipt = ReadNode(exampleName);
+        receipt["asked"]![0]![fieldName] = millimetres;
+
+        var result = _format.Read(Encoding.UTF8.GetBytes(receipt.ToJsonString()));
+
+        Assert.Equal(new FormatProblem(FormatProblemKind.SchemaMismatch, $"/asked/0/{fieldName}"), result.Problem);
     }
 
     [Theory]

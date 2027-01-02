@@ -111,10 +111,10 @@
       "type": "object"
     },
     "direction": {
-      "description": "A direction of length 1, as X, Y and Z.",
+      "description": "A direction of length 1, as X, Y and Z. A rounding error of 0.00001 is accepted.",
       "items": {
-        "maximum": 1,
-        "minimum": -1,
+        "maximum": 1.00001,
+        "minimum": -1.00001,
         "type": "number"
       },
       "maxItems": 3,
@@ -158,8 +158,8 @@
           "$ref": "#/$defs/direction"
         },
         "axisPointMillimetres": {
-          "$ref": "#/$defs/point",
-          "description": "One end of the hole. The hole runs from here along the axis direction."
+          "description": "One end of the hole: the one with the smaller Z, then Y, then X. The other end follows from the axis direction and the depth.",
+          "$ref": "#/$defs/point"
         },
         "depthMillimetres": {
           "description": "The length of the hole along its axis.",

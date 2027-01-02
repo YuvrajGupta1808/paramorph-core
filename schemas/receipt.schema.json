@@ -14,7 +14,10 @@
                   true
                 ]
               }
-            }
+            },
+            "required": [
+              "isDone"
+            ]
           },
           "then": {
             "required": [
@@ -31,7 +34,10 @@
                   "diameter"
                 ]
               }
-            }
+            },
+            "required": [
+              "quantity"
+            ]
           },
           "then": {
             "properties": {
@@ -58,7 +64,10 @@
                   "distance"
                 ]
               }
-            }
+            },
+            "required": [
+              "quantity"
+            ]
           },
           "then": {
             "properties": {
@@ -87,7 +96,10 @@
                   "positionZ"
                 ]
               }
-            }
+            },
+            "required": [
+              "quantity"
+            ]
           },
           "then": {
             "properties": {
@@ -116,7 +128,10 @@
                   "sizeZ"
                 ]
               }
-            }
+            },
+            "required": [
+              "quantity"
+            ]
           },
           "then": {
             "properties": {
@@ -149,6 +164,7 @@
           "$ref": "#/$defs/size"
         },
         "quantity": {
+          "description": "Which size of the subject this is. A position is that coordinate of the axisPointMillimetres of the hole.",
           "enum": [
             "depth",
             "diameter",
@@ -664,6 +680,7 @@
   "description": "The result of a check. It holds no time and no random ID, so the same two files give the same receipt.",
   "properties": {
     "asked": {
+      "description": "At most 100. One change asks for at most 20 holes with four sizes each.",
       "items": {
         "$ref": "#/$defs/askedSize"
       },
@@ -684,6 +701,7 @@
       ]
     },
     "kept": {
+      "description": "What had to stay as it was. A feature with \"isKept\" true is not also the \"before\" of a change, which is compared by its ID.",
       "items": {
         "$ref": "#/$defs/keptFeature"
       },
@@ -722,7 +740,8 @@
         ]
       },
       "type": "array",
-      "uniqueItems": true
+      "uniqueItems": true,
+      "maxItems": 9
     }
   },
   "required": [

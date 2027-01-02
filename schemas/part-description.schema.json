@@ -9,6 +9,7 @@
       "$ref": "geometry.schema.json#/$defs/boundingBox"
     },
     "faces": {
+      "description": "Each ID names one face only.",
       "items": {
         "$ref": "geometry.schema.json#/$defs/face"
       },
@@ -23,6 +24,7 @@
       ]
     },
     "holes": {
+      "description": "Each ID names one hole only.",
       "items": {
         "$ref": "geometry.schema.json#/$defs/hole"
       },

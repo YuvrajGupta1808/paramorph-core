@@ -4,7 +4,7 @@ namespace Paramorph.Formats.Models;
 /// <param name="Kind">What is wrong.</param>
 /// <param name="Location">
 /// The most exact place that is known, as a JSON pointer made of known field names only. It is empty for
-/// the whole text, and it never repeats unknown text. A text with several problems gets one of their places.
+/// the whole text and for a schema problem in a text over 128 KB, and it never repeats unknown text. A text with several problems gets one of their places.
 /// </param>
 public sealed record FormatProblem(
     FormatProblemKind Kind,
