@@ -237,7 +237,7 @@
     },
     "facePairFeature": {
       "additionalProperties": false,
-      "description": "Two flat faces with a distance between them.",
+      "description": "Two different flat faces with a distance between them.",
       "properties": {
         "firstFace": {
           "$ref": "geometry.schema.json#/$defs/planeFace"

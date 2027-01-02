@@ -16,16 +16,19 @@ public sealed class ReceiptFormatTests
 
     public static TheoryData<string, FormatProblemKind, string> InvalidExamples => new()
     {
+        { "asked-distance-given-twice", FormatProblemKind.BrokenRule, "/asked/1" },
         { "asked-hole-with-a-wrong-direction", FormatProblemKind.BrokenRule, "/asked/0" },
         { "asked-size-given-twice", FormatProblemKind.BrokenRule, "/asked/1" },
         { "change-without-before-and-after", FormatProblemKind.SchemaMismatch, "/unexpected/0" },
         { "depth-of-a-whole-part", FormatProblemKind.SchemaMismatch, "/asked/0/subject/volumeCubicMillimetres" },
+        { "distance-from-a-face-to-itself", FormatProblemKind.BrokenRule, "/asked/0" },
         { "distance-from-a-round-face", FormatProblemKind.SchemaMismatch, "/asked/0/subject/firstFace/axisPointMillimetres" },
         { "distance-of-a-hole", FormatProblemKind.SchemaMismatch, "/asked/0/subject/secondFace" },
         { "done-with-a-wrong-size", FormatProblemKind.BrokenRule, "/asked/0" },
         { "done-without-a-measured-size", FormatProblemKind.SchemaMismatch, "/asked/0/measuredMillimetres" },
         { "fail-without-a-mistake", FormatProblemKind.SchemaMismatch, "/verdictReasons" },
         { "fail-without-a-reason", FormatProblemKind.SchemaMismatch, "/verdictReasons" },
+        { "hole-in-both-lists-of-changes", FormatProblemKind.BrokenRule, "/unexpected/0" },
         { "kept-face-among-the-side-effects", FormatProblemKind.BrokenRule, "/kept/0" },
         { "kept-face-with-a-wrong-direction", FormatProblemKind.BrokenRule, "/kept/0" },
         { "kept-hole-among-the-side-effects", FormatProblemKind.BrokenRule, "/kept/0" },
@@ -44,6 +47,7 @@ public sealed class ReceiptFormatTests
         { "not-verified-with-an-unexpected-change", FormatProblemKind.SchemaMismatch, "/unexpected" },
         { "not-verified-without-a-reason", FormatProblemKind.SchemaMismatch, "/verdictReasons" },
         { "outer-size-of-a-hole", FormatProblemKind.SchemaMismatch, "/asked/0/subject/volumeCubicMillimetres" },
+        { "part-changed-twice", FormatProblemKind.BrokenRule, "/unexpected/3" },
         { "pass-from-the-quick-check", FormatProblemKind.SchemaMismatch, "/verdict" },
         { "pass-with-a-changed-kept-hole", FormatProblemKind.SchemaMismatch, "/kept/0/isKept" },
         { "pass-with-a-missed-size", FormatProblemKind.SchemaMismatch, "/asked/0/isDone" },
@@ -64,6 +68,8 @@ public sealed class ReceiptFormatTests
         { "size-not-measured-without-its-reason", FormatProblemKind.SchemaMismatch, "/asked/0/measuredMillimetres" },
         { "size-without-a-quantity", FormatProblemKind.SchemaMismatch, "/asked/0/quantity" },
         { "time-of-the-check", FormatProblemKind.SchemaMismatch, "" },
+        { "two-changes-of-the-same-thing", FormatProblemKind.BrokenRule, "/sideEffects/4" },
+        { "two-changes-with-the-same-result", FormatProblemKind.BrokenRule, "/sideEffects/4" },
         { "unexpected-box-turned-inside-out", FormatProblemKind.BrokenRule, "/unexpected/3" },
         { "unknown-verdict", FormatProblemKind.SchemaMismatch, "/verdict" },
         { "unknown-version", FormatProblemKind.SchemaMismatch, "/formatVersion" },
@@ -246,6 +252,30 @@ public sealed class ReceiptFormatTests
         var result = _format.Read(Encoding.UTF8.GetBytes(text.Replace("\"kind\"", $"\"{writtenName}\"", StringComparison.Ordinal)));
 
         Assert.True(result.IsValid, result.Problem?.ToString());
+    }
+
+    [Fact]
+    public void Read_RefusesText_ThatHoldsHalfALetterInAWord()
+    {
+        var text = Encoding.UTF8.GetString(ExampleFiles.Read(Format, "valid", "failed-change"));
+
+        var result = _format.Read(Encoding.UTF8.GetBytes(text.Replace("\"fail\"", "\"\\ud800\"", StringComparison.Ordinal)));
+
+        Assert.Equal(new FormatProblem(FormatProblemKind.SchemaMismatch, "/verdict"), result.Problem);
+    }
+
+    // With two axes the wrong way round, the volume of the box is above zero again.
+    [Fact]
+    public void Read_RefusesAPart_WhoseBoxIsTurnedInsideOutAlongTwoAxes()
+    {
+        var receipt = ExampleFiles.ReadNode(Format, "failed-change");
+        var box = receipt["unexpected"]![2]!["after"]!["boundingBox"]!;
+        box["minimumMillimetres"] = new JsonArray(60, 40, 0);
+        box["maximumMillimetres"] = new JsonArray(0, 0, 11);
+
+        var result = _format.Read(ExampleFiles.ToText(receipt));
+
+        Assert.Equal(new FormatProblem(FormatProblemKind.BrokenRule, "/unexpected/2"), result.Problem);
     }
 
     [Theory]

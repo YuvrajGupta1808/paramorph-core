@@ -250,6 +250,7 @@ public sealed class PartDescriptionFormatTests
     [Theory]
     [InlineData("isThrough", FormatProblemKind.NotJson)]
     [InlineData("hole-1", FormatProblemKind.SchemaMismatch)]
+    [InlineData("plane", FormatProblemKind.SchemaMismatch)]
     public void Read_RefusesText_ThatHoldsHalfALetter(string replacedText, FormatProblemKind expectedKind)
     {
         var text = Encoding.UTF8.GetString(ExampleFiles.Read(Format, "valid", "plate"));
@@ -381,6 +382,21 @@ public sealed class PartDescriptionFormatTests
         var plate = _format.Read(ExampleFiles.Read(Format, "valid", "plate")).Value!;
 
         Assert.Throws<InvalidOperationException>(() => _format.Write(plate with { Faces = null! }));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void Read_RefusesABox_TurnedInsideOutAlongAnAxis(int axis)
+    {
+        var description = ExampleFiles.ReadNode(Format, "every-kind-of-face");
+        description["boundingBox"]!["minimumMillimetres"]![axis] = 50;
+        description["boundingBox"]!["maximumMillimetres"]![axis] = -50;
+
+        var result = _format.Read(ExampleFiles.ToText(description));
+
+        Assert.Equal(new FormatProblem(FormatProblemKind.BrokenRule, "/boundingBox"), result.Problem);
     }
 
     [Theory]

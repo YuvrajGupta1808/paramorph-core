@@ -66,13 +66,19 @@ internal static class GeometryRules
     /// zero is above zero.</returns>
     public static bool IsSound(Hole hole) => IsUnit(hole.AxisDirection) && LeadsUpwards(hole.AxisDirection);
 
+    /// <summary>Tells whether a distance lies between two faces with directions of length 1.</summary>
+    /// <param name="pair">The two faces to check.</param>
+    /// <returns>True when they are not the same face and each direction has length 1.</returns>
+    public static bool IsSound(FacePairFeature pair) =>
+        pair.FirstFace.Id != pair.SecondFace.Id && HasUnitDirection(pair.FirstFace) && HasUnitDirection(pair.SecondFace);
+
     /// <summary>Tells whether the shape of a feature does not contradict itself.</summary>
     /// <param name="feature">The feature to check.</param>
     /// <returns>True when its directions have length 1 and its box is the right way round and holds the volume.</returns>
     public static bool IsSound(Feature feature) => feature switch
     {
         FaceFeature face => HasUnitDirection(face.Face),
-        FacePairFeature pair => HasUnitDirection(pair.FirstFace) && HasUnitDirection(pair.SecondFace),
+        FacePairFeature pair => IsSound(pair),
         HoleFeature hole => IsSound(hole.Hole),
         PartFeature part => IsOrdered(part.BoundingBox) && FitsInto(part.VolumeCubicMillimetres, part.BoundingBox),
         _ => throw new ArgumentOutOfRangeException(nameof(feature)),

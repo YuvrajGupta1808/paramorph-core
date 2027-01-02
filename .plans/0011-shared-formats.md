@@ -112,7 +112,7 @@ What the app measured. Every face and hole gets an ID, which holds for this one 
 - Each entry under `asked` is one size: what was wanted, what was measured and what it was before. A moved hole has one entry for each of X, Y and Z. A new part has no size before.
 - `subject` is the hole, the two faces or the part that has the size. It is shown as it was before the change, and a new part as it is now.
 - `quantity` is the diameter, depth or position of a hole, the distance between two flat faces, or the size of the whole part.
-- Each face or hole is listed under `kept` once, and each size under `asked` once. A face, a hole or the part stands in one entry of `sideEffects` and `unexpected` only.
+- Each face or hole is listed under `kept` once, and each size under `asked` once. A face, a hole or the part stands in one entry of `sideEffects` and `unexpected` only. A distance lies between two different faces.
 - A feature with `isKept` true stands neither under `sideEffects` nor under `unexpected`, and it is not a hole under `asked` whose size changed by more than 0.001 mm. One with `isKept` false may stand there too, and does not have to.
 - A position is that coordinate of the hole's `axisPointMillimetres`. This is the end with the smaller Z, then Y, then X, so that two writers give the same number. The direction of the hole leads away from that end, and a direction that does not is refused.
 - Whether `previousMillimetres` or `measuredMillimetres` fits the shape in `subject` is not checked. How a distance or an end of a hole is measured belongs to whoever measures.
