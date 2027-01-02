@@ -360,12 +360,59 @@ public sealed class PartDescriptionFormatTests
         Assert.Throws<InvalidOperationException>(() => _format.Write(plate with { VolumeCubicMillimetres = volumeCubicMillimetres }));
     }
 
+    [Fact]
+    public void Write_Throws_WhenAFaceIsOfAnUnknownType()
+    {
+        var plate = _format.Read(ExampleFiles.Read(Format, "valid", "plate")).Value!;
+
+        Assert.Throws<InvalidOperationException>(() => _format.Write(plate with { Faces = [new UnknownFace()] }));
+    }
+
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(0.001, true)]
+    [InlineData(89.999, true)]
+    [InlineData(90, false)]
+    public void Read_AcceptsAConeAngle_BetweenItsLimits(double halfAngleDegrees, bool isAccepted)
+    {
+        var description = ExampleFiles.ReadNode(Format, "every-kind-of-face");
+        description["faces"]![0]!["halfAngleDegrees"] = halfAngleDegrees;
+
+        var result = _format.Read(ExampleFiles.ToText(description));
+
+        Assert.Equal(isAccepted, result.IsValid);
+    }
+
+    [Theory]
+    [InlineData("faces", "face-500", true)]
+    [InlineData("faces", "face-9999", true)]
+    [InlineData("faces", "face-0", false)]
+    [InlineData("faces", "face-10000", false)]
+    [InlineData("faces", "hole-1", false)]
+    [InlineData("holes", "hole-500", true)]
+    [InlineData("holes", "hole-999", true)]
+    [InlineData("holes", "hole-0", false)]
+    [InlineData("holes", "hole-1000", false)]
+    [InlineData("holes", "face-1", false)]
+    public void Read_AcceptsAnId_OnlyInItsForm(string listName, string id, bool isAccepted)
+    {
+        var description = ExampleFiles.ReadNode(Format, "plate");
+        var entries = description[listName]!.AsArray();
+        entries[entries.Count - 1]!["id"] = id;
+
+        var result = _format.Read(ExampleFiles.ToText(description));
+
+        Assert.Equal(isAccepted, result.IsValid);
+    }
+
     private static JsonNode WithId(JsonNode hole, string id)
     {
         var copy = hole.DeepClone();
         copy["id"] = id;
         return copy;
     }
+
+    private sealed record UnknownFace() : Face(1, "face-1");
 
     private static byte[] WriteWithFaces(int faceCount)
     {

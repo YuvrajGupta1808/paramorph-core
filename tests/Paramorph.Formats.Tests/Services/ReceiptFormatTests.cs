@@ -98,6 +98,14 @@ public sealed class ReceiptFormatTests
         Assert.All(receipt.Asked, askedSize => Assert.Null(askedSize.PreviousMillimetres));
     }
 
+    [Fact]
+    public void Write_Throws_WhenAWordIsNotInItsList()
+    {
+        var receipt = _format.Read(ExampleFiles.Read(Format, "valid", "failed-change")).Value!;
+
+        Assert.Throws<InvalidOperationException>(() => _format.Write(receipt with { Verdict = (Verdict)99 }));
+    }
+
     [Theory]
     [InlineData("asked", 100, true)]
     [InlineData("asked", 101, false)]

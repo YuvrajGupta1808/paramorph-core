@@ -98,7 +98,10 @@ internal static class FormatJson
     /// <typeparam name="TFormat">The type that holds the format.</typeparam>
     /// <param name="value">The value.</param>
     /// <returns>The text in UTF-8.</returns>
-    /// <exception cref="InvalidOperationException">A number is not finite.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// The value holds what no text can say: a number that is not finite, a word that is not in its list or a type
+    /// of face or feature that the format does not have.
+    /// </exception>
     public static byte[] Serialize<TFormat>(TFormat value)
     {
         try
@@ -108,6 +111,14 @@ internal static class FormatJson
         catch (ArgumentException exception)
         {
             throw new InvalidOperationException("The value holds a number that is not finite.", exception);
+        }
+        catch (JsonException exception)
+        {
+            throw new InvalidOperationException("The value holds a word that is not in its list.", exception);
+        }
+        catch (NotSupportedException exception)
+        {
+            throw new InvalidOperationException("The value holds a type that the format does not have.", exception);
         }
     }
 
