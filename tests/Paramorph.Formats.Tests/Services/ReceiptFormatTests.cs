@@ -61,6 +61,7 @@ public sealed class ReceiptFormatTests
         { "unexpected-box-turned-inside-out", FormatProblemKind.BrokenRule, "/unexpected/3" },
         { "unknown-verdict", FormatProblemKind.SchemaMismatch, "/verdict" },
         { "unknown-version", FormatProblemKind.SchemaMismatch, "/formatVersion" },
+        { "volume-larger-than-its-box", FormatProblemKind.BrokenRule, "/unexpected/2" },
     };
 
     [Theory]

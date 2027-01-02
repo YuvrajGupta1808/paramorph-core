@@ -11,10 +11,13 @@ public static class JsonFormats
     // Every face and hole of two large parts that have nothing in common takes about 2 MB.
     private const int MaxReceiptBytes = 4 * 1024 * 1024;
 
+    private const string PartDescriptionSchemaFileName = "part-description.schema.json";
+    private const string ReceiptSchemaFileName = "receipt.schema.json";
+
     /// <summary>Creates the format for what was measured on a part.</summary>
     /// <returns>A reader and writer that can be kept and used by several threads.</returns>
     public static JsonFormat<PartDescription> CreatePartDescriptionFormat() => new(
-        new FormatSchema("part-description.schema.json"),
+        new FormatSchema(PartDescriptionSchemaFileName),
         new PartDescriptionRules(),
         PartDescription.CurrentFormatVersion,
         MaxPartDescriptionBytes);
@@ -22,7 +25,7 @@ public static class JsonFormats
     /// <summary>Creates the format for the result of a check.</summary>
     /// <returns>A reader and writer that can be kept and used by several threads.</returns>
     public static JsonFormat<Receipt> CreateReceiptFormat() => new(
-        new FormatSchema("receipt.schema.json"),
+        new FormatSchema(ReceiptSchemaFileName),
         new ReceiptRules(),
         Receipt.CurrentFormatVersion,
         MaxReceiptBytes);
