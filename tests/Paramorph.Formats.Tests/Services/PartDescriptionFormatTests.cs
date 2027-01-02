@@ -182,6 +182,8 @@ public sealed class PartDescriptionFormatTests
     [InlineData("0, -0.6, 0.8", true)]
     [InlineData("0, 0.6, -0.8", false)]
     [InlineData("0, -1, 0.000001", false)]
+    [InlineData("0, -1, 0.00001", false)]
+    [InlineData("0, -1, 0.000011", true)]
     public void Read_AcceptsAHole_OnlyFromItsLowerEnd(string direction, bool isAccepted)
     {
         var description = ExampleFiles.ReadNode(Format, "plate");

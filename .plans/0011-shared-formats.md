@@ -125,7 +125,7 @@ The example shortens `hole`. The real one holds its position and size too.
 ### .NET types
 
 - C# records, written by hand, with the doc comments that the Dev Bible asks for. A test fails when a record and its schema do not have the same fields.
-- `JsonFormat` checks the text against the schema first and only then makes the record. What a schema cannot say, such as "a direction has length 1", it checks afterwards. It returns a failed result with the most exact place that it knows, and never the text itself. For a text over 128 KB it names no place, because the search in a hostile text of 1 MB takes seconds.
+- `JsonFormat` checks the text against the schema first and only then makes the record. What a schema cannot say, such as "a direction has length 1", it checks afterwards. It returns a failed result with the most exact place that it knows, and never the text itself. For a schema problem in a text over 128 KB it names no place, because the search in a hostile text of 1 MB takes seconds. A wrong version and a broken rule still name their place.
 - A part description may have 1 MB and a receipt 4 MB. Both are more than the largest true one needs.
 - The check uses [Corvus.Text.Json.Validator](https://github.com/corvus-dotnet/Corvus.JsonSchema) 5.8.20 (Apache-2.0). Tried on .NET 10: it accepted a right answer and refused an extra field, an unknown operation and a diameter of 0.
 
