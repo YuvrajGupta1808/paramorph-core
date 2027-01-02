@@ -141,8 +141,10 @@ public sealed class PartDescriptionFormatTests
     }
 
     [Theory]
+    [InlineData("areaSquareMillimetres", 0, false)]
     [InlineData("areaSquareMillimetres", 1_000_000_000_000, true)]
     [InlineData("areaSquareMillimetres", 1_000_000_000_001, false)]
+    [InlineData("diameterMillimetres", 0, false)]
     [InlineData("diameterMillimetres", 400_000, true)]
     [InlineData("diameterMillimetres", 400_000.001, false)]
     public void Read_AcceptsAFaceSize_UpToTheLimit(string fieldName, double size, bool isAccepted)
@@ -157,6 +159,7 @@ public sealed class PartDescriptionFormatTests
     }
 
     [Theory]
+    [InlineData(0, false)]
     [InlineData(8_000_000_000_000_000, true)]
     [InlineData(8_000_000_000_000_001, false)]
     public void Read_AcceptsAVolume_UpToTheLimit(long volumeCubicMillimetres, bool isAccepted)
@@ -256,15 +259,17 @@ public sealed class PartDescriptionFormatTests
         Assert.Equal(expectedKind, result.Problem?.Kind);
     }
 
-    [Fact]
-    public void Read_RefusesText_ThatIsNestedTooDeeply()
+    [Theory]
+    [InlineData(16, FormatProblemKind.SchemaMismatch)]
+    [InlineData(17, FormatProblemKind.NotJson)]
+    [InlineData(10_000, FormatProblemKind.NotJson)]
+    public void Read_RefusesText_ThatIsNestedTooDeeply(int depth, FormatProblemKind expectedKind)
     {
-        const int Depth = 10_000;
-        var text = new string('[', Depth) + new string(']', Depth);
+        var text = new string('[', depth) + new string(']', depth);
 
         var result = _format.Read(Encoding.UTF8.GetBytes(text));
 
-        Assert.Equal(FormatProblemKind.NotJson, result.Problem?.Kind);
+        Assert.Equal(expectedKind, result.Problem?.Kind);
     }
 
     [Theory]

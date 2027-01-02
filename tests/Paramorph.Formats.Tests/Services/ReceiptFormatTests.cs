@@ -107,6 +107,20 @@ public sealed class ReceiptFormatTests
     }
 
     [Theory]
+    [InlineData(0, null)]
+    [InlineData(1, FormatProblemKind.TooLarge)]
+    public void Read_RefusesText_OnePastTheLargestSize(int extraByteCount, FormatProblemKind? expectedKind)
+    {
+        var text = new byte[(4 * 1024 * 1024) + extraByteCount];
+        Array.Fill(text, (byte)' ');
+        ExampleFiles.Read(Format, "valid", "failed-change").CopyTo(text, 0);
+
+        var result = _format.Read(text);
+
+        Assert.Equal(expectedKind, result.Problem?.Kind);
+    }
+
+    [Theory]
     [InlineData("asked", 100, true)]
     [InlineData("asked", 101, false)]
     [InlineData("kept", 1500, true)]
