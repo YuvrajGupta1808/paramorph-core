@@ -29,6 +29,7 @@ public sealed class ReceiptFormatTests
         { "kept-hole-among-the-side-effects", FormatProblemKind.BrokenRule, "/kept/0" },
         { "kept-hole-among-the-unexpected-changes", FormatProblemKind.BrokenRule, "/kept/0" },
         { "kept-hole-from-its-upper-end", FormatProblemKind.BrokenRule, "/kept/0" },
+        { "kept-hole-listed-twice", FormatProblemKind.BrokenRule, "/kept/1" },
         { "kept-hole-with-a-wrong-direction", FormatProblemKind.BrokenRule, "/kept/0" },
         { "missed-with-the-wanted-size", FormatProblemKind.BrokenRule, "/asked/0" },
         { "missed-without-a-measured-size", FormatProblemKind.SchemaMismatch, "/asked" },
@@ -134,7 +135,8 @@ public sealed class ReceiptFormatTests
     {
         var receipt = ExampleFiles.ReadNode(Format, listName == "sideEffects" ? "thicker-plate-with-side-effect" : "failed-change");
         var entry = receipt[listName]![0]!;
-        receipt[listName] = new JsonArray([.. Enumerable.Range(0, entryCount).Select(_ => entry.DeepClone())]);
+        receipt[listName] = new JsonArray(
+            [.. Enumerable.Range(1, entryCount).Select(number => listName == "kept" ? BuildKeptFace(number) : entry.DeepClone())]);
 
         var result = _format.Read(ExampleFiles.ToText(receipt));
 
@@ -151,7 +153,7 @@ public sealed class ReceiptFormatTests
         var failedChange = _format.Read(ExampleFiles.Read(Format, "valid", "failed-change")).Value!;
         var largest = failedChange with
         {
-            Kept = [.. Enumerable.Repeat(new KeptFeature(feature, false), 1500)],
+            Kept = [.. Enumerable.Range(1, 1500).Select(number => new KeptFeature(WithFaceId(feature, number), false))],
             Unexpected = [.. Enumerable.Repeat(new FeatureChange(After: feature), 3001)],
         };
 
@@ -238,4 +240,18 @@ public sealed class ReceiptFormatTests
 
         Assert.Equal(new FormatProblem(FormatProblemKind.SchemaMismatch, expectedLocation), result.Problem);
     }
+
+    // A kept list names each face once, so every entry needs an ID of its own.
+    private static JsonNode BuildKeptFace(int number) => new JsonObject
+    {
+        ["feature"] = new JsonObject
+        {
+            ["face"] = new JsonObject { ["areaSquareMillimetres"] = 1, ["id"] = $"face-{number}", ["kind"] = "other" },
+            ["kind"] = "face",
+        },
+        ["isKept"] = false,
+    };
+
+    private static FaceFeature WithFaceId(FaceFeature feature, int number) =>
+        feature with { Face = feature.Face with { Id = $"face-{number}" } };
 }

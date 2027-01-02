@@ -21,10 +21,20 @@ internal sealed class ReceiptRules : IFormatRules<Receipt>
     /// <inheritdoc />
     public string? FindBrokenRule(Receipt value) =>
         ListRules.FindBrokenEntry(value.Asked, AskedLocation, askedSize => !IsSound(askedSize))
-        ?? ListRules.FindBrokenEntry(value.Kept, KeptLocation, keptFeature => !GeometryRules.IsSound(keptFeature.Feature))
+        ?? FindBrokenKeptFeature(value.Kept)
         ?? ListRules.FindBrokenEntry(value.SideEffects, SideEffectsLocation, change => !IsSound(change))
         ?? ListRules.FindBrokenEntry(value.Unexpected, UnexpectedLocation, change => !IsSound(change))
         ?? FindKeptFeatureThatChanged(value);
+
+    private static string? FindBrokenKeptFeature(IReadOnlyList<KeptFeature> kept)
+    {
+        var knownIds = new HashSet<string>(StringComparer.Ordinal);
+        return ListRules.FindBrokenEntry(
+            kept,
+            KeptLocation,
+            keptFeature => !GeometryRules.IsSound(keptFeature.Feature)
+                || (FindId(keptFeature.Feature) is { } id && !knownIds.Add(id)));
+    }
 
     // What was kept and what changed are both shown as they were before, so their IDs come from the same file.
     private static string? FindKeptFeatureThatChanged(Receipt value)
