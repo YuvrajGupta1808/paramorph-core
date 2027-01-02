@@ -5,6 +5,11 @@ namespace Paramorph.Formats.Services;
 /// <summary>Checks the sizes and shapes of a receipt. Its schema checks that the verdict agrees with the lists.</summary>
 internal sealed class ReceiptRules : IFormatRules<Receipt>
 {
+    private const string AskedLocation = "/asked";
+    private const string KeptLocation = "/kept";
+    private const string SideEffectsLocation = "/sideEffects";
+    private const string UnexpectedLocation = "/unexpected";
+
     // Ten times finer than the smallest change that a person can ask for, which is 0.01 mm.
     private const double DoneToleranceMillimetres = 0.001;
 
@@ -13,10 +18,10 @@ internal sealed class ReceiptRules : IFormatRules<Receipt>
 
     /// <inheritdoc />
     public string? FindBrokenRule(Receipt value) =>
-        ListRules.FindBrokenEntry(value.Asked, "/asked", askedSize => !IsSound(askedSize))
-        ?? ListRules.FindBrokenEntry(value.Kept, "/kept", keptFeature => !GeometryRules.IsSound(keptFeature.Feature))
-        ?? ListRules.FindBrokenEntry(value.SideEffects, "/sideEffects", change => !IsSound(change))
-        ?? ListRules.FindBrokenEntry(value.Unexpected, "/unexpected", change => !IsSound(change))
+        ListRules.FindBrokenEntry(value.Asked, AskedLocation, askedSize => !IsSound(askedSize))
+        ?? ListRules.FindBrokenEntry(value.Kept, KeptLocation, keptFeature => !GeometryRules.IsSound(keptFeature.Feature))
+        ?? ListRules.FindBrokenEntry(value.SideEffects, SideEffectsLocation, change => !IsSound(change))
+        ?? ListRules.FindBrokenEntry(value.Unexpected, UnexpectedLocation, change => !IsSound(change))
         ?? FindKeptFeatureThatChanged(value);
 
     // What was kept and what changed are both shown as they were before, so their IDs come from the same file.
@@ -28,7 +33,7 @@ internal sealed class ReceiptRules : IFormatRules<Receipt>
             .ToHashSet(StringComparer.Ordinal);
         return ListRules.FindBrokenEntry(
             value.Kept,
-            "/kept",
+            KeptLocation,
             keptFeature => keptFeature.IsKept && FindId(keptFeature.Feature) is { } id && changedIds.Contains(id));
     }
 

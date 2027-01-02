@@ -113,7 +113,7 @@ What the app measured. Every face and hole gets an ID, which holds for this one 
 - `subject` is the hole, the two faces or the part that has the size. It is shown as it was before the change, and a new part as it is now.
 - `quantity` is the diameter, depth or position of a hole, the distance between two flat faces, or the size of the whole part.
 - A feature with `isKept` true stands neither under `sideEffects` nor under `unexpected`. One with `isKept` false may stand there too, and does not have to.
-- A position is that coordinate of the hole's `axisPointMillimetres`. This is the end with the smaller Z, then Y, then X, so that two writers give the same number.
+- A position is that coordinate of the hole's `axisPointMillimetres`. This is the end with the smaller Z, then Y, then X, so that two writers give the same number. The direction of the hole leads away from that end, and a direction that does not is refused.
 - Whether `previousMillimetres` or `measuredMillimetres` fits the shape in `subject` is not checked. How a distance or an end of a hole is measured belongs to whoever measures.
 - At most 100 sizes can be asked for, which covers 20 holes with four sizes each.
 - `sideEffects` holds what had to change along with it, such as a hole that got deeper in a thicker plate.
@@ -134,6 +134,7 @@ The example shortens `hole`. The real one holds its position and size too.
 - `json-schema-to-typescript` makes them from the schemas. The result is in git, and CI fails when it does not match the schemas.
 - The repo gets a `package.json` at its root. The app then installs a released version straight from GitHub, such as `github:YuvrajGupta1808/paramorph-core#v0.1.0`. This needs no account at npm and no token. It is not tried yet, so the second step tries it from an empty folder before it is merged.
 - The package also holds `schemas/examples/`, so the app's tests read the same files.
+- This step adds one file beside the examples with the expected problem of each invalid one, which the tests of both languages read. JavaScript cannot tell `1.0` from `1`, or see a field given twice, so the app is not asked to refuse those.
 
 ## Steps
 

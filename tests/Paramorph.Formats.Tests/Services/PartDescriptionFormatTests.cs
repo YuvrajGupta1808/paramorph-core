@@ -20,14 +20,18 @@ public sealed class PartDescriptionFormatTests
         { "coordinate-past-the-limit", FormatProblemKind.SchemaMismatch, "/faces/0" },
         { "diameter-too-small-to-store", FormatProblemKind.SchemaMismatch, "/holes/0/diameterMillimetres" },
         { "direction-not-of-length-one", FormatProblemKind.BrokenRule, "/faces/0" },
+        { "direction-too-long", FormatProblemKind.BrokenRule, "/holes/0" },
         { "endless-number", FormatProblemKind.SchemaMismatch, "/volumeCubicMillimetres" },
         { "face-of-unknown-kind", FormatProblemKind.SchemaMismatch, "/faces/0" },
         { "field-given-twice", FormatProblemKind.NotJson, "" },
         { "hole-axis-not-of-length-one", FormatProblemKind.BrokenRule, "/holes/0" },
+        { "hole-from-its-upper-end", FormatProblemKind.BrokenRule, "/holes/0" },
         { "hole-with-diameter-zero", FormatProblemKind.SchemaMismatch, "/holes/0/diameterMillimetres" },
+        { "missing-version", FormatProblemKind.SchemaMismatch, "/formatVersion" },
         { "missing-volume", FormatProblemKind.SchemaMismatch, "/volumeCubicMillimetres" },
         { "no-faces", FormatProblemKind.SchemaMismatch, "/faces" },
         { "not-json", FormatProblemKind.NotJson, "" },
+        { "point-with-two-numbers", FormatProblemKind.SchemaMismatch, "/holes/0/axisPointMillimetres" },
         { "same-face-id-twice", FormatProblemKind.BrokenRule, "/faces/1" },
         { "same-id-twice", FormatProblemKind.BrokenRule, "/holes/1" },
         { "text-instead-of-number", FormatProblemKind.SchemaMismatch, "/holes/0/diameterMillimetres" },
@@ -81,11 +85,11 @@ public sealed class PartDescriptionFormatTests
     [InlineData(501, false)]
     public void Read_AcceptsHoles_UpToTheLimit(int holeCount, bool isAccepted)
     {
-        var description = ReadNode("plate");
+        var description = ExampleFiles.ReadNode(Format, "plate");
         var hole = description["holes"]![0]!;
         description["holes"] = new JsonArray([.. Enumerable.Range(1, holeCount).Select(number => WithId(hole, $"hole-{number}"))]);
 
-        var result = _format.Read(Encoding.UTF8.GetBytes(description.ToJsonString()));
+        var result = _format.Read(ExampleFiles.ToText(description));
 
         Assert.Equal(isAccepted, result.IsValid);
     }
@@ -97,10 +101,10 @@ public sealed class PartDescriptionFormatTests
     [InlineData("-100000.001", false)]
     public void Read_AcceptsCoordinates_UpToTheLimit(string coordinate, bool isAccepted)
     {
-        var description = ReadNode("every-kind-of-face");
+        var description = ExampleFiles.ReadNode(Format, "every-kind-of-face");
         description["faces"]![3]!["pointMillimetres"]![0] = JsonNode.Parse(coordinate);
 
-        var result = _format.Read(Encoding.UTF8.GetBytes(description.ToJsonString()));
+        var result = _format.Read(ExampleFiles.ToText(description));
 
         Assert.Equal(isAccepted, result.IsValid);
     }
@@ -110,26 +114,28 @@ public sealed class PartDescriptionFormatTests
     [InlineData("0, 0, 0.999991", true)]
     [InlineData("0, 0, 0.999989", false)]
     [InlineData("0, 0, 1.000009", true)]
+    [InlineData("0, 0, 1.00001", true)]
     [InlineData("0, 0, 1.000011", false)]
     public void Read_AcceptsADirection_WithinTheTolerance(string direction, bool isAccepted)
     {
-        var description = ReadNode("every-kind-of-face");
+        var description = ExampleFiles.ReadNode(Format, "every-kind-of-face");
         description["faces"]![0]!["axisDirection"] = JsonNode.Parse($"[{direction}]");
 
-        var result = _format.Read(Encoding.UTF8.GetBytes(description.ToJsonString()));
+        var result = _format.Read(ExampleFiles.ToText(description));
 
         Assert.Equal(isAccepted, result.IsValid);
     }
 
     [Theory]
     [InlineData(1_000_000.9, true)]
+    [InlineData(1_000_001, true)]
     [InlineData(1_000_001.1, false)]
     public void Read_AcceptsAVolumeAboveItsBox_WithinTheTolerance(double volumeCubicMillimetres, bool isAccepted)
     {
-        var description = ReadNode("every-kind-of-face");
+        var description = ExampleFiles.ReadNode(Format, "every-kind-of-face");
         description["volumeCubicMillimetres"] = volumeCubicMillimetres;
 
-        var result = _format.Read(Encoding.UTF8.GetBytes(description.ToJsonString()));
+        var result = _format.Read(ExampleFiles.ToText(description));
 
         Assert.Equal(isAccepted, result.IsValid);
     }
@@ -142,10 +148,10 @@ public sealed class PartDescriptionFormatTests
     public void Read_AcceptsAFaceSize_UpToTheLimit(string fieldName, double size, bool isAccepted)
     {
         const int CylinderIndex = 1;
-        var description = ReadNode("every-kind-of-face");
+        var description = ExampleFiles.ReadNode(Format, "every-kind-of-face");
         description["faces"]![CylinderIndex]![fieldName] = size;
 
-        var result = _format.Read(Encoding.UTF8.GetBytes(description.ToJsonString()));
+        var result = _format.Read(ExampleFiles.ToText(description));
 
         Assert.Equal(isAccepted, result.IsValid);
     }
@@ -155,14 +161,46 @@ public sealed class PartDescriptionFormatTests
     [InlineData(8_000_000_000_000_001, false)]
     public void Read_AcceptsAVolume_UpToTheLimit(long volumeCubicMillimetres, bool isAccepted)
     {
-        var description = ReadNode("every-kind-of-face");
+        var description = ExampleFiles.ReadNode(Format, "every-kind-of-face");
         description["boundingBox"]!["maximumMillimetres"] = new JsonArray(100_000, 100_000, 100_000);
         description["boundingBox"]!["minimumMillimetres"] = new JsonArray(-100_000, -100_000, -100_000);
         description["volumeCubicMillimetres"] = volumeCubicMillimetres;
 
-        var result = _format.Read(Encoding.UTF8.GetBytes(description.ToJsonString()));
+        var result = _format.Read(ExampleFiles.ToText(description));
 
         Assert.Equal(isAccepted, result.IsValid);
+    }
+
+    // A hole leads away from its lower end: Z decides first, then Y, then X.
+    [Theory]
+    [InlineData("0, 0, 1", true)]
+    [InlineData("0, 0, -1", false)]
+    [InlineData("0, 1, 0", true)]
+    [InlineData("0, -1, 0", false)]
+    [InlineData("1, 0, 0", true)]
+    [InlineData("-1, 0, 0", false)]
+    [InlineData("0, -0.6, 0.8", true)]
+    [InlineData("0, 0.6, -0.8", false)]
+    [InlineData("0, -1, 0.000001", false)]
+    public void Read_AcceptsAHole_OnlyFromItsLowerEnd(string direction, bool isAccepted)
+    {
+        var description = ExampleFiles.ReadNode(Format, "plate");
+        description["holes"]![0]!["axisDirection"] = JsonNode.Parse($"[{direction}]");
+
+        var result = _format.Read(ExampleFiles.ToText(description));
+
+        Assert.Equal(isAccepted, result.IsValid);
+    }
+
+    [Fact]
+    public void Read_NamesTheKind_WhenAFaceHasNone()
+    {
+        var description = ExampleFiles.ReadNode(Format, "plate");
+        description["faces"]![0]!.AsObject().Remove("kind");
+
+        var result = _format.Read(ExampleFiles.ToText(description));
+
+        Assert.Equal(new FormatProblem(FormatProblemKind.SchemaMismatch, "/faces/0"), result.Problem);
     }
 
     [Theory]
@@ -232,15 +270,16 @@ public sealed class PartDescriptionFormatTests
     [InlineData("5551234")]
     [InlineData("value")]
     [InlineData("location")]
+    [InlineData("length")]
     [InlineData("0")]
     public void Read_DoesNotRepeatUnknownText_InTheLocation(string unknownName)
     {
-        var description = ReadNode("plate");
-        description["faces"]![0]![unknownName] = new JsonObject { ["unknownInnerField"] = 1 };
+        var description = ExampleFiles.ReadNode(Format, "plate");
+        description["holes"]![0]![unknownName] = new JsonObject { ["unknownInnerField"] = 1 };
 
-        var result = _format.Read(Encoding.UTF8.GetBytes(description.ToJsonString()));
+        var result = _format.Read(ExampleFiles.ToText(description));
 
-        Assert.Equal(new FormatProblem(FormatProblemKind.SchemaMismatch, "/faces/0"), result.Problem);
+        Assert.Equal(new FormatProblem(FormatProblemKind.SchemaMismatch, "/holes/0"), result.Problem);
     }
 
     [Theory]
@@ -263,12 +302,12 @@ public sealed class PartDescriptionFormatTests
     [InlineData("torus")]
     public void Read_RefusesAFace_WhoseAxisIsNotOfLengthOne(string kind)
     {
-        var description = ReadNode("every-kind-of-face");
+        var description = ExampleFiles.ReadNode(Format, "every-kind-of-face");
         var faces = description["faces"]!.AsArray();
         var index = faces.ToList().FindIndex(face => face!["kind"]!.GetValue<string>() == kind);
         faces[index]!["axisDirection"] = new JsonArray(0, 0, 0.5);
 
-        var result = _format.Read(Encoding.UTF8.GetBytes(description.ToJsonString()));
+        var result = _format.Read(ExampleFiles.ToText(description));
 
         Assert.Equal(new FormatProblem(FormatProblemKind.BrokenRule, $"/faces/{index}"), result.Problem);
     }
@@ -276,10 +315,10 @@ public sealed class PartDescriptionFormatTests
     [Fact]
     public void Read_RefusesAnId_WithALineBreakAtItsEnd()
     {
-        var description = ReadNode("plate");
+        var description = ExampleFiles.ReadNode(Format, "plate");
         description["holes"]![0]!["id"] = "hole-1\n";
 
-        var result = _format.Read(Encoding.UTF8.GetBytes(description.ToJsonString()));
+        var result = _format.Read(ExampleFiles.ToText(description));
 
         Assert.Equal(new FormatProblem(FormatProblemKind.SchemaMismatch, "/holes/0/id"), result.Problem);
     }
@@ -321,8 +360,6 @@ public sealed class PartDescriptionFormatTests
         Assert.Throws<InvalidOperationException>(() => _format.Write(plate with { VolumeCubicMillimetres = volumeCubicMillimetres }));
     }
 
-    private static JsonNode ReadNode(string name) => JsonNode.Parse(ExampleFiles.Read(Format, "valid", name))!;
-
     private static JsonNode WithId(JsonNode hole, string id)
     {
         var copy = hole.DeepClone();
@@ -332,10 +369,10 @@ public sealed class PartDescriptionFormatTests
 
     private static byte[] WriteWithFaces(int faceCount)
     {
-        var description = ReadNode("plate");
+        var description = ExampleFiles.ReadNode(Format, "plate");
         var faces = Enumerable.Range(1, faceCount)
             .Select(number => (JsonNode)new JsonObject { ["areaSquareMillimetres"] = 1, ["id"] = $"face-{number}", ["kind"] = "other" });
         description["faces"] = new JsonArray([.. faces]);
-        return Encoding.UTF8.GetBytes(description.ToJsonString());
+        return ExampleFiles.ToText(description);
     }
 }

@@ -8,6 +8,10 @@ internal static class GeometryRules
     // A direction that was saved with six decimals still passes.
     private const double UnitLengthTolerance = 1e-5;
 
+    // Binary numbers put a value at a limit just past it: 1.00001 minus 1 is more than 0.00001. This is far below
+    // both tolerances.
+    private const double RoundingError = 1e-9;
+
     // The volume and the box are measured apart, so a block may be larger than its box by rounding.
     private const double VolumeToleranceRatio = 1e-6;
 
@@ -20,7 +24,7 @@ internal static class GeometryRules
         var boxVolumeCubicMillimetres = (box.MaximumMillimetres.X - box.MinimumMillimetres.X)
             * (box.MaximumMillimetres.Y - box.MinimumMillimetres.Y)
             * (box.MaximumMillimetres.Z - box.MinimumMillimetres.Z);
-        return volumeCubicMillimetres <= boxVolumeCubicMillimetres * (1 + VolumeToleranceRatio);
+        return volumeCubicMillimetres <= boxVolumeCubicMillimetres * (1 + VolumeToleranceRatio + RoundingError);
     }
 
     /// <summary>Tells whether the direction of a face, if it has one, has length 1.</summary>
@@ -47,7 +51,19 @@ internal static class GeometryRules
     /// <summary>Tells whether a direction has length 1.</summary>
     /// <param name="direction">The direction to check.</param>
     /// <returns>True when its length is 1 within the tolerance.</returns>
-    public static bool IsUnit(Coordinates direction) => Math.Abs(direction.Length - 1) <= UnitLengthTolerance;
+    public static bool IsUnit(Coordinates direction) => Math.Abs(direction.Length - 1) <= UnitLengthTolerance + RoundingError;
+
+    // A part within the tolerance of zero is a rounding error and says nothing about the direction.
+    private static bool LeadsUpwards(Coordinates direction)
+    {
+        double[] partsInOrder = [direction.Z, direction.Y, direction.X];
+        return partsInOrder.FirstOrDefault(part => Math.Abs(part) > UnitLengthTolerance) > 0;
+    }
+
+    /// <summary>Tells whether a hole is described from its lower end, with a direction of length 1.</summary>
+    /// <param name="hole">The hole to check.</param>
+    /// <returns>True when its direction has length 1 and the first of Z, Y and X that is not zero is above zero.</returns>
+    public static bool IsSound(Hole hole) => IsUnit(hole.AxisDirection) && LeadsUpwards(hole.AxisDirection);
 
     /// <summary>Tells whether the shape of a feature does not contradict itself.</summary>
     /// <param name="feature">The feature to check.</param>
@@ -56,7 +72,7 @@ internal static class GeometryRules
     {
         FaceFeature face => HasUnitDirection(face.Face),
         FacePairFeature pair => HasUnitDirection(pair.FirstFace) && HasUnitDirection(pair.SecondFace),
-        HoleFeature hole => IsUnit(hole.Hole.AxisDirection),
+        HoleFeature hole => IsSound(hole.Hole),
         PartFeature part => IsOrdered(part.BoundingBox) && FitsInto(part.VolumeCubicMillimetres, part.BoundingBox),
         _ => throw new ArgumentOutOfRangeException(nameof(feature)),
     };

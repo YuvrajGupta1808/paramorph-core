@@ -1,7 +1,6 @@
 using Paramorph.Formats.Models;
 using Paramorph.Formats.Services;
 using Paramorph.Formats.Tests.Utils;
-using System.Text;
 using System.Text.Json.Nodes;
 
 namespace Paramorph.Formats.Tests.Services;
@@ -25,11 +24,14 @@ public sealed class ReceiptFormatTests
         { "done-without-a-measured-size", FormatProblemKind.SchemaMismatch, "/asked/0/measuredMillimetres" },
         { "fail-without-a-mistake", FormatProblemKind.SchemaMismatch, "/verdictReasons" },
         { "fail-without-a-reason", FormatProblemKind.SchemaMismatch, "/verdictReasons" },
+        { "kept-face-among-the-side-effects", FormatProblemKind.BrokenRule, "/kept/0" },
         { "kept-face-with-a-wrong-direction", FormatProblemKind.BrokenRule, "/kept/0" },
         { "kept-hole-among-the-side-effects", FormatProblemKind.BrokenRule, "/kept/0" },
         { "kept-hole-among-the-unexpected-changes", FormatProblemKind.BrokenRule, "/kept/0" },
+        { "kept-hole-from-its-upper-end", FormatProblemKind.BrokenRule, "/kept/0" },
         { "kept-hole-with-a-wrong-direction", FormatProblemKind.BrokenRule, "/kept/0" },
         { "missed-with-the-wanted-size", FormatProblemKind.BrokenRule, "/asked/0" },
+        { "missing-version", FormatProblemKind.SchemaMismatch, "/formatVersion" },
         { "missed-without-a-measured-size", FormatProblemKind.SchemaMismatch, "/asked" },
         { "negative-diameter", FormatProblemKind.SchemaMismatch, "/asked/0/measuredMillimetres" },
         { "not-verified-with-a-changed-kept-hole", FormatProblemKind.SchemaMismatch, "/kept/0/isKept" },
@@ -107,11 +109,11 @@ public sealed class ReceiptFormatTests
     [InlineData("unexpected", 3002, false)]
     public void Read_AcceptsEntries_UpToTheLimitOfTheirList(string listName, int entryCount, bool isAccepted)
     {
-        var receipt = ReadNode(listName == "sideEffects" ? "thicker-plate-with-side-effect" : "failed-change");
+        var receipt = ExampleFiles.ReadNode(Format, listName == "sideEffects" ? "thicker-plate-with-side-effect" : "failed-change");
         var entry = receipt[listName]![0]!;
         receipt[listName] = new JsonArray([.. Enumerable.Range(0, entryCount).Select(_ => entry.DeepClone())]);
 
-        var result = _format.Read(Encoding.UTF8.GetBytes(receipt.ToJsonString()));
+        var result = _format.Read(ExampleFiles.ToText(receipt));
 
         Assert.Equal(isAccepted, result.IsValid);
     }
@@ -143,24 +145,24 @@ public sealed class ReceiptFormatTests
     [InlineData(100, 100.0011, false)]
     public void Read_AcceptsADoneSize_WithinTheTolerance(double wantedMillimetres, double measuredMillimetres, bool isAccepted)
     {
-        var receipt = ReadNode("changed-hole-from-quick-check");
+        var receipt = ExampleFiles.ReadNode(Format, "changed-hole-from-quick-check");
         receipt["asked"]![0]!["wantedMillimetres"] = wantedMillimetres;
         receipt["asked"]![0]!["measuredMillimetres"] = measuredMillimetres;
 
-        var result = _format.Read(Encoding.UTF8.GetBytes(receipt.ToJsonString()));
+        var result = _format.Read(ExampleFiles.ToText(receipt));
 
         Assert.Equal(isAccepted, result.IsValid);
     }
 
     [Fact]
-    public void Read_NamesTheKind_OfAWrongSubject()
+    public void Read_NamesTheFeature_WhenItsKindIsUnknown()
     {
-        var receipt = ReadNode("changed-hole-from-quick-check");
+        var receipt = ExampleFiles.ReadNode(Format, "changed-hole-from-quick-check");
         receipt["kept"]![0]!["feature"]!["kind"] = "edge";
 
-        var result = _format.Read(Encoding.UTF8.GetBytes(receipt.ToJsonString()));
+        var result = _format.Read(ExampleFiles.ToText(receipt));
 
-        Assert.StartsWith("/kept/0/feature", result.Problem!.Location, StringComparison.Ordinal);
+        Assert.Equal(new FormatProblem(FormatProblemKind.SchemaMismatch, "/kept/0/feature"), result.Problem);
     }
 
     // A length is above zero, and a position stays within the limit of the coordinates.
@@ -179,10 +181,10 @@ public sealed class ReceiptFormatTests
     [InlineData("thicker-plate-with-side-effect", "wantedMillimetres", -1)]
     public void Read_RefusesASize_OutsideTheRangeOfItsQuantity(string exampleName, string fieldName, double millimetres)
     {
-        var receipt = ReadNode(exampleName);
+        var receipt = ExampleFiles.ReadNode(Format, exampleName);
         receipt["asked"]![0]![fieldName] = millimetres;
 
-        var result = _format.Read(Encoding.UTF8.GetBytes(receipt.ToJsonString()));
+        var result = _format.Read(ExampleFiles.ToText(receipt));
 
         Assert.Equal(new FormatProblem(FormatProblemKind.SchemaMismatch, $"/asked/0/{fieldName}"), result.Problem);
     }
@@ -192,10 +194,10 @@ public sealed class ReceiptFormatTests
     [InlineData("secondFace")]
     public void Read_RefusesADistance_WhenAFaceHasAWrongDirection(string faceName)
     {
-        var receipt = ReadNode("thicker-plate-with-side-effect");
+        var receipt = ExampleFiles.ReadNode(Format, "thicker-plate-with-side-effect");
         receipt["asked"]![0]!["subject"]![faceName]!["normal"]![2] = 0.5;
 
-        var result = _format.Read(Encoding.UTF8.GetBytes(receipt.ToJsonString()));
+        var result = _format.Read(ExampleFiles.ToText(receipt));
 
         Assert.Equal(new FormatProblem(FormatProblemKind.BrokenRule, "/asked/0"), result.Problem);
     }
@@ -213,6 +215,4 @@ public sealed class ReceiptFormatTests
 
         Assert.Equal(new FormatProblem(FormatProblemKind.SchemaMismatch, expectedLocation), result.Problem);
     }
-
-    private static JsonNode ReadNode(string name) => JsonNode.Parse(ExampleFiles.Read(Format, "valid", name))!;
 }

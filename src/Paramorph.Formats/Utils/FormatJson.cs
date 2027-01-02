@@ -11,6 +11,9 @@ internal static class FormatJson
     // The deepest format has 7 levels. More means somebody tries to use up the stack.
     private const int MaxDepth = 16;
 
+    /// <summary>The field that tells the sorts of a face or a feature apart.</summary>
+    internal const string KindName = "kind";
+
     private const string VersionName = "formatVersion";
 
     private static readonly JsonDocumentOptions _documentOptions = new()
