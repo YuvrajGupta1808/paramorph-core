@@ -6,7 +6,7 @@
     "area": {
       "description": "An area in square millimetres.",
       "exclusiveMinimum": 0,
-      "maximum": 100000000000.0,
+      "maximum": 1000000000000,
       "type": "number"
     },
     "boundingBox": {

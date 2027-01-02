@@ -106,8 +106,11 @@ What the app measured. Every face and hole gets an ID, which holds for this one 
 - `verdict` is `couldNotVerify`, `fail` or `pass`.
 - `checkedBy` is `checker` or `quickCheck`. The schema refuses `pass` together with `quickCheck`.
 - A mistake in the lists makes the verdict `fail`. A size that could not be measured is no mistake, but never a `pass`.
-- A size counts as done when it is within 0.001 mm of the wanted one. Only a position may be below zero.
+- A `pass` needs at least one size under `asked` or one entry under `kept`. An empty check proves nothing.
+- `verdictReasons` and the lists agree. The reason for a missed size, a changed kept feature or an unexpected change is there exactly when the lists hold one. A `fail` names one of these three or `notOneSolid`, and `quickCheckOnly` stands only in a receipt of the quick check.
+- A size counts as done exactly when it is within 0.001 mm of the wanted one. Only a position may be below zero.
 - Each entry under `asked` is one size: what was wanted, what was measured and what it was before. A moved hole has one entry for each of X, Y and Z. A new part has no size before.
+- `subject` is the hole, the two faces or the part that has the size. It is shown as it was before the change, and a new part as it is now.
 - `quantity` is the diameter, depth or position of a hole, the distance between two flat faces, or the size of the whole part.
 - `sideEffects` holds what had to change along with it, such as a hole that got deeper in a thicker plate.
 - `unexpected` holds everything else that changed, as it was before and as it is now. One without "before" is new, and one without "after" is gone. A receipt with an entry there is always a `fail`. The list has room for every face and hole of two parts with nothing in common.
@@ -141,7 +144,7 @@ The next merge into `main` releases the first version, whichever step is done by
 | Step | Test |
 | --- | --- |
 | .NET | Every valid example is read, written again and is the same. Every invalid one is refused for the reason that its name gives |
-| .NET | One invalid example for each rule: unknown field, missing field, wrong version, too long, out of range, `1e999`, 1,001 faces, a `pass` from the quick check, and a `pass` or `couldNotVerify` with a mistake in its lists |
+| .NET | One invalid example for each rule: unknown field, missing field, wrong version, too long, out of range, `1e999`, 1,001 faces, a `pass` from the quick check or without any check, a `pass` or `couldNotVerify` with a mistake in its lists, and a reason that the lists do not show |
 | .NET | Broken letters in a name or a value, and a number that is too small to store, are refused and cause no exception |
 | .NET | At the limit each list and coordinate is accepted, and one past it is refused. The largest receipt with the longest numbers can be written |
 | .NET | Each record has the same fields as its schema, and each list of words the same words |

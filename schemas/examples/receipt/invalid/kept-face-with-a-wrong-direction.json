@@ -1,0 +1,61 @@
+{
+  "asked": [
+    {
+      "isDone": true,
+      "measuredMillimetres": 12,
+      "previousMillimetres": 10,
+      "quantity": "diameter",
+      "subject": {
+        "hole": {
+          "axisDirection": [
+            0,
+            0,
+            1
+          ],
+          "axisPointMillimetres": [
+            30,
+            20,
+            0
+          ],
+          "depthMillimetres": 10,
+          "diameterMillimetres": 10,
+          "id": "hole-3",
+          "isThrough": true
+        },
+        "kind": "hole"
+      },
+      "wantedMillimetres": 12
+    }
+  ],
+  "checkedBy": "quickCheck",
+  "formatVersion": 1,
+  "kept": [
+    {
+      "feature": {
+        "face": {
+          "areaSquareMillimetres": 400,
+          "id": "face-2",
+          "kind": "plane",
+          "normal": [
+            0.5,
+            0,
+            0
+          ],
+          "pointMillimetres": [
+            60,
+            0,
+            0
+          ]
+        },
+        "kind": "face"
+      },
+      "isKept": true
+    }
+  ],
+  "sideEffects": [],
+  "unexpected": [],
+  "verdict": "couldNotVerify",
+  "verdictReasons": [
+    "quickCheckOnly"
+  ]
+}

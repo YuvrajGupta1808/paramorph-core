@@ -16,22 +16,34 @@ public sealed class ReceiptFormatTests
 
     public static TheoryData<string, FormatProblemKind, string> InvalidExamples => new()
     {
+        { "asked-hole-with-a-wrong-direction", FormatProblemKind.BrokenRule, "/asked/0" },
         { "change-without-before-and-after", FormatProblemKind.SchemaMismatch, "/unexpected/0" },
         { "depth-of-a-whole-part", FormatProblemKind.SchemaMismatch, "/asked/0/subject/volumeCubicMillimetres" },
         { "distance-from-a-round-face", FormatProblemKind.SchemaMismatch, "/asked/0/subject/firstFace/axisPointMillimetres" },
         { "done-with-a-wrong-size", FormatProblemKind.BrokenRule, "/asked/0" },
         { "done-without-a-measured-size", FormatProblemKind.SchemaMismatch, "/asked/0/measuredMillimetres" },
+        { "fail-without-a-mistake", FormatProblemKind.SchemaMismatch, "/verdictReasons" },
         { "fail-without-a-reason", FormatProblemKind.SchemaMismatch, "/verdictReasons" },
+        { "kept-face-with-a-wrong-direction", FormatProblemKind.BrokenRule, "/kept/0" },
         { "kept-hole-with-a-wrong-direction", FormatProblemKind.BrokenRule, "/kept/0" },
+        { "missed-with-the-wanted-size", FormatProblemKind.BrokenRule, "/asked/0" },
         { "negative-diameter", FormatProblemKind.SchemaMismatch, "/asked/0/measuredMillimetres" },
         { "not-verified-with-a-changed-kept-hole", FormatProblemKind.SchemaMismatch, "/kept/0/isKept" },
         { "not-verified-with-a-missed-size", FormatProblemKind.SchemaMismatch, "/asked/0/isDone" },
+        { "not-verified-with-a-mistake-as-reason", FormatProblemKind.SchemaMismatch, "/verdictReasons/0" },
         { "not-verified-with-an-unexpected-change", FormatProblemKind.SchemaMismatch, "/unexpected" },
+        { "not-verified-without-a-reason", FormatProblemKind.SchemaMismatch, "/verdictReasons" },
         { "pass-from-the-quick-check", FormatProblemKind.SchemaMismatch, "/verdict" },
         { "pass-with-a-changed-kept-hole", FormatProblemKind.SchemaMismatch, "/kept/0/isKept" },
         { "pass-with-a-missed-size", FormatProblemKind.SchemaMismatch, "/asked/0/isDone" },
         { "pass-with-a-reason", FormatProblemKind.SchemaMismatch, "/verdictReasons" },
+        { "pass-with-a-size-not-measured", FormatProblemKind.SchemaMismatch, "/asked/0/isDone" },
         { "pass-with-an-unexpected-change", FormatProblemKind.SchemaMismatch, "/unexpected" },
+        { "pass-without-a-check", FormatProblemKind.SchemaMismatch, "" },
+        { "quick-check-only-from-the-checker", FormatProblemKind.SchemaMismatch, "/checkedBy" },
+        { "reason-without-a-changed-kept-hole", FormatProblemKind.SchemaMismatch, "/kept" },
+        { "reason-without-a-missed-size", FormatProblemKind.SchemaMismatch, "/asked" },
+        { "reason-without-an-unexpected-change", FormatProblemKind.SchemaMismatch, "/unexpected" },
         { "same-reason-twice", FormatProblemKind.SchemaMismatch, "/verdictReasons" },
         { "side-effect-with-a-wrong-direction", FormatProblemKind.BrokenRule, "/sideEffects/0" },
         { "time-of-the-check", FormatProblemKind.SchemaMismatch, "" },
@@ -138,6 +150,33 @@ public sealed class ReceiptFormatTests
         var result = _format.Read(Encoding.UTF8.GetBytes(receipt.ToJsonString()));
 
         Assert.True(result.IsValid, result.Problem?.ToString());
+    }
+
+    [Theory]
+    [InlineData("firstFace")]
+    [InlineData("secondFace")]
+    public void Read_RefusesADistance_WhenAFaceHasAWrongDirection(string faceName)
+    {
+        var receipt = ReadNode("thicker-plate-with-side-effect");
+        receipt["asked"]![0]!["subject"]![faceName]!["normal"]![2] = 0.5;
+
+        var result = _format.Read(Encoding.UTF8.GetBytes(receipt.ToJsonString()));
+
+        Assert.Equal(new FormatProblem(FormatProblemKind.BrokenRule, "/asked/0"), result.Problem);
+    }
+
+    [Theory]
+    [InlineData(1024 * 1024, "/verdict")]
+    [InlineData((1024 * 1024) + 1, "")]
+    public void Read_NamesNoPlace_ForABrokenTextPastOneMegabyte(int textBytes, string expectedLocation)
+    {
+        var text = new byte[textBytes];
+        Array.Fill(text, (byte)' ');
+        ExampleFiles.Read(Format, "invalid", "unknown-verdict").CopyTo(text, 0);
+
+        var result = _format.Read(text);
+
+        Assert.Equal(new FormatProblem(FormatProblemKind.SchemaMismatch, expectedLocation), result.Problem);
     }
 
     private static JsonNode ReadNode(string name) => JsonNode.Parse(ExampleFiles.Read(Format, "valid", name))!;

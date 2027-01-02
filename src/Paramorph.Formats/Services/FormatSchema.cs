@@ -7,8 +7,9 @@ namespace Paramorph.Formats.Services;
 /// <summary>One JSON Schema from the <c>schemas</c> folder, which is built into this library.</summary>
 internal sealed class FormatSchema
 {
-    // The path of the schema that led to a condition. A condition that does not hold is no mistake.
-    private const string ConditionSegment = "/if";
+    // The parts of a schema that may fail without a mistake: a condition that does not hold, and the
+    // entries of a list that are not the one which the list has to contain.
+    private static readonly string[] _searchSegments = ["/contains/", "/if/"];
 
     // Finding the place in a hostile text takes seconds. The largest part description is smaller than this.
     private const int MaxExplainedTextBytes = 1024 * 1024;
@@ -50,7 +51,7 @@ internal sealed class FormatSchema
         foreach (var result in results.EnumerateResults())
         {
             var candidate = result.GetDocumentEvaluationLocationText();
-            if (!result.IsMatch && !IsCondition(result.GetEvaluationLocationText()) && candidate.Length > location.Length)
+            if (!result.IsMatch && !IsSearch(result.GetEvaluationLocationText()) && candidate.Length > location.Length)
             {
                 location = candidate;
             }
@@ -66,8 +67,8 @@ internal sealed class FormatSchema
         return isKnown;
     }
 
-    private static bool IsCondition(string evaluationLocation) =>
-        $"{evaluationLocation}/".Contains($"{ConditionSegment}/", StringComparison.Ordinal);
+    private static bool IsSearch(string evaluationLocation) =>
+        _searchSegments.Any(segment => $"{evaluationLocation}/".Contains(segment, StringComparison.Ordinal));
 
     private static byte[] ReadBuiltInSchema(string fileName)
     {

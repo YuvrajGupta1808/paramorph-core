@@ -86,7 +86,8 @@ internal static class FormatJson
     /// <returns>The known start of the pointer.</returns>
     public static string KeepKnownNames(string location)
     {
-        var knownSegments = location.Split('/').Skip(1).TakeWhile(IsKnownSegment);
+        var segments = location.Split('/');
+        var knownSegments = segments.Skip(1).TakeWhile((segment, index) => IsKnownSegment(segment, parent: segments[index]));
         return string.Concat(knownSegments.Select(segment => $"/{segment}"));
     }
 
@@ -120,6 +121,8 @@ internal static class FormatJson
         return options;
     }
 
-    private static bool IsKnownSegment(string segment) =>
-        KnownFieldNames.Contains(segment) || int.TryParse(segment, NumberStyles.None, CultureInfo.InvariantCulture, out _);
+    // A number is a place in a list only after the name of a list. Anywhere else it is an unknown name.
+    private static bool IsKnownSegment(string segment, string parent) =>
+        KnownFieldNames.Contains(segment)
+        || (KnownFieldNames.IsList(parent) && int.TryParse(segment, NumberStyles.None, CultureInfo.InvariantCulture, out _));
 }

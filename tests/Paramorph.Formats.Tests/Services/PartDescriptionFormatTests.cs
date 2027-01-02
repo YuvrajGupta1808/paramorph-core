@@ -167,15 +167,76 @@ public sealed class PartDescriptionFormatTests
         Assert.Equal(FormatProblemKind.NotJson, result.Problem?.Kind);
     }
 
-    [Fact]
-    public void Read_DoesNotRepeatUnknownText_InTheLocation()
+    [Theory]
+    [InlineData("unknownField")]
+    [InlineData("5551234")]
+    [InlineData("0")]
+    public void Read_DoesNotRepeatUnknownText_InTheLocation(string unknownName)
     {
         var description = ReadNode("plate");
-        description["faces"]![0]!["unknownField"] = new JsonObject { ["unknownInnerField"] = 1 };
+        description["faces"]![0]![unknownName] = new JsonObject { ["unknownInnerField"] = 1 };
 
         var result = _format.Read(Encoding.UTF8.GetBytes(description.ToJsonString()));
 
         Assert.Equal(new FormatProblem(FormatProblemKind.SchemaMismatch, "/faces/0"), result.Problem);
+    }
+
+    [Theory]
+    [InlineData("1e99999999999")]
+    [InlineData("-1e99999999999")]
+    [InlineData("1e-99999999999")]
+    public void Read_RefusesANumber_WithAHugeExponent(string volume)
+    {
+        var text = Encoding.UTF8.GetString(ExampleFiles.Read(Format, "valid", "every-kind-of-face"));
+
+        var result = _format.Read(Encoding.UTF8.GetBytes(
+            text.Replace("\"volumeCubicMillimetres\": 5000", $"\"volumeCubicMillimetres\": {volume}", StringComparison.Ordinal)));
+
+        Assert.Equal(new FormatProblem(FormatProblemKind.SchemaMismatch, "/volumeCubicMillimetres"), result.Problem);
+    }
+
+    [Theory]
+    [InlineData("cone")]
+    [InlineData("cylinder")]
+    [InlineData("torus")]
+    public void Read_RefusesAFace_WhoseAxisIsNotOfLengthOne(string kind)
+    {
+        var description = ReadNode("every-kind-of-face");
+        var faces = description["faces"]!.AsArray();
+        var index = faces.ToList().FindIndex(face => face!["kind"]!.GetValue<string>() == kind);
+        faces[index]!["axisDirection"] = new JsonArray(0, 0, 0.5);
+
+        var result = _format.Read(Encoding.UTF8.GetBytes(description.ToJsonString()));
+
+        Assert.Equal(new FormatProblem(FormatProblemKind.BrokenRule, $"/faces/{index}"), result.Problem);
+    }
+
+    [Fact]
+    public void Read_RefusesAnId_WithALineBreakAtItsEnd()
+    {
+        var description = ReadNode("plate");
+        description["holes"]![0]!["id"] = "hole-1\n";
+
+        var result = _format.Read(Encoding.UTF8.GetBytes(description.ToJsonString()));
+
+        Assert.Equal(new FormatProblem(FormatProblemKind.SchemaMismatch, "/holes/0/id"), result.Problem);
+    }
+
+    [Fact]
+    public void Read_GivesTheSameAnswers_OnSeveralThreads()
+    {
+        const int ReadCount = 200;
+        var valid = ExampleFiles.Read(Format, "valid", "plate");
+        var invalid = ExampleFiles.Read(Format, "invalid", "missing-volume");
+        var isRight = new bool[ReadCount];
+
+        Parallel.For(0, ReadCount, number =>
+        {
+            var isValidText = number % 2 == 0;
+            isRight[number] = _format.Read(isValidText ? valid : invalid).IsValid == isValidText;
+        });
+
+        Assert.DoesNotContain(false, isRight);
     }
 
     [Fact]

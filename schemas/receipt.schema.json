@@ -162,6 +162,7 @@
           ]
         },
         "subject": {
+          "description": "What has the size. It is shown as it was before the change, and a new part as it is now.",
           "oneOf": [
             {
               "$ref": "#/$defs/facePairFeature"
@@ -288,6 +289,7 @@
       "description": "Something that had to stay as it was.",
       "properties": {
         "feature": {
+          "description": "Shown as it was before the change.",
           "oneOf": [
             {
               "$ref": "#/$defs/faceFeature"
@@ -364,17 +366,30 @@
     {
       "if": {
         "properties": {
-          "verdict": {
-            "enum": [
-              "couldNotVerify"
-            ]
+          "verdictReasons": {
+            "contains": {
+              "enum": [
+                "quickCheckOnly"
+              ]
+            }
           }
         },
         "required": [
-          "verdict"
+          "verdictReasons"
         ]
       },
       "then": {
+        "properties": {
+          "checkedBy": {
+            "enum": [
+              "quickCheck"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "else": {
         "properties": {
           "asked": {
             "items": {
@@ -393,7 +408,45 @@
                 }
               }
             }
-          },
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "verdictReasons": {
+            "contains": {
+              "enum": [
+                "askedSizeMissed"
+              ]
+            }
+          }
+        },
+        "required": [
+          "verdictReasons"
+        ]
+      },
+      "then": {
+        "properties": {
+          "asked": {
+            "contains": {
+              "properties": {
+                "isDone": {
+                  "enum": [
+                    false
+                  ]
+                }
+              },
+              "required": [
+                "isDone"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "else": {
+        "properties": {
           "kept": {
             "items": {
               "properties": {
@@ -404,9 +457,38 @@
                 }
               }
             }
-          },
-          "unexpected": {
-            "maxItems": 0
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "verdictReasons": {
+            "contains": {
+              "enum": [
+                "keptFeatureChanged"
+              ]
+            }
+          }
+        },
+        "required": [
+          "verdictReasons"
+        ]
+      },
+      "then": {
+        "properties": {
+          "kept": {
+            "contains": {
+              "properties": {
+                "isKept": {
+                  "enum": [
+                    false
+                  ]
+                }
+              },
+              "required": [
+                "isKept"
+              ]
+            }
           }
         }
       }
@@ -414,11 +496,92 @@
     {
       "else": {
         "properties": {
-          "verdictReasons": {
-            "minItems": 1
+          "unexpected": {
+            "maxItems": 0
           }
         }
       },
+      "if": {
+        "properties": {
+          "verdictReasons": {
+            "contains": {
+              "enum": [
+                "unexpectedChange"
+              ]
+            }
+          }
+        },
+        "required": [
+          "verdictReasons"
+        ]
+      },
+      "then": {
+        "properties": {
+          "unexpected": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "verdict": {
+            "enum": [
+              "couldNotVerify"
+            ]
+          }
+        },
+        "required": [
+          "verdict"
+        ]
+      },
+      "then": {
+        "properties": {
+          "verdictReasons": {
+            "items": {
+              "enum": [
+                "fileUnreadable",
+                "notComparable",
+                "notOneSolid",
+                "quickCheckOnly",
+                "timeLimit"
+              ]
+            },
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "verdict": {
+            "enum": [
+              "fail"
+            ]
+          }
+        },
+        "required": [
+          "verdict"
+        ]
+      },
+      "then": {
+        "properties": {
+          "verdictReasons": {
+            "contains": {
+              "enum": [
+                "askedSizeMissed",
+                "keptFeatureChanged",
+                "notOneSolid",
+                "unexpectedChange"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
       "if": {
         "properties": {
           "verdict": {
@@ -432,6 +595,22 @@
         ]
       },
       "then": {
+        "anyOf": [
+          {
+            "properties": {
+              "asked": {
+                "minItems": 1
+              }
+            }
+          },
+          {
+            "properties": {
+              "kept": {
+                "minItems": 1
+              }
+            }
+          }
+        ],
         "properties": {
           "asked": {
             "items": {
@@ -443,20 +622,6 @@
                 }
               }
             }
-          },
-          "kept": {
-            "items": {
-              "properties": {
-                "isKept": {
-                  "enum": [
-                    true
-                  ]
-                }
-              }
-            }
-          },
-          "unexpected": {
-            "maxItems": 0
           },
           "verdictReasons": {
             "maxItems": 0
@@ -511,6 +676,7 @@
       ]
     },
     "verdictReasons": {
+      "description": "Empty for a \"pass\". The reason for each kind of mistake is there exactly when the lists hold such a mistake. A \"fail\" names at least one mistake or \"notOneSolid\".",
       "items": {
         "enum": [
           "askedSizeMissed",

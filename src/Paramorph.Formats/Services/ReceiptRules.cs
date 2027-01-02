@@ -16,7 +16,7 @@ internal sealed class ReceiptRules : IFormatRules<Receipt>
         ?? ListRules.FindBrokenEntry(value.Unexpected, "/unexpected", change => !IsSound(change));
 
     private static bool IsSound(AskedSize askedSize) =>
-        GeometryRules.IsSound(askedSize.Subject) && (!askedSize.IsDone || HasWantedSize(askedSize));
+        GeometryRules.IsSound(askedSize.Subject) && askedSize.IsDone == HasWantedSize(askedSize);
 
     private static bool IsSound(FeatureChange change) => IsSoundOrEmpty(change.After) && IsSoundOrEmpty(change.Before);
 

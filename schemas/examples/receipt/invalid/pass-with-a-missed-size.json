@@ -2,7 +2,7 @@
   "asked": [
     {
       "isDone": false,
-      "measuredMillimetres": 60,
+      "measuredMillimetres": 59,
       "quantity": "sizeX",
       "subject": {
         "boundingBox": {
