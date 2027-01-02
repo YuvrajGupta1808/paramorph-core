@@ -59,7 +59,12 @@ internal sealed class ReceiptRules : IFormatRules<Receipt>
     private static bool IsSound(AskedSize askedSize) =>
         GeometryRules.IsSound(askedSize.Subject) && askedSize.IsDone == HasWantedSize(askedSize);
 
-    private static bool IsSound(FeatureChange change) => IsSoundOrEmpty(change.After) && IsSoundOrEmpty(change.Before);
+    private static bool IsSound(FeatureChange change) =>
+        IsSoundOrEmpty(change.After) && IsSoundOrEmpty(change.Before) && IsOfOneKind(change);
+
+    // A hole that is gone and a face that is new are two entries, so one entry never changes its kind.
+    private static bool IsOfOneKind(FeatureChange change) =>
+        change.After is null || change.Before is null || change.After.GetType() == change.Before.GetType();
 
     private static bool HasWantedSize(AskedSize askedSize) =>
         askedSize.MeasuredMillimetres is { } measuredMillimetres

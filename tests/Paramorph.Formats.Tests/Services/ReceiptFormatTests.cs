@@ -55,6 +55,7 @@ public sealed class ReceiptFormatTests
         { "reason-without-an-unexpected-change", FormatProblemKind.SchemaMismatch, "/unexpected" },
         { "reason-without-an-unmeasured-size", FormatProblemKind.SchemaMismatch, "/asked" },
         { "same-reason-twice", FormatProblemKind.SchemaMismatch, "/verdictReasons" },
+        { "side-effect-that-changes-its-kind", FormatProblemKind.BrokenRule, "/sideEffects/0" },
         { "side-effect-with-a-wrong-direction", FormatProblemKind.BrokenRule, "/sideEffects/0" },
         { "size-not-measured-without-its-reason", FormatProblemKind.SchemaMismatch, "/asked/0/measuredMillimetres" },
         { "size-without-a-quantity", FormatProblemKind.SchemaMismatch, "/asked/0/quantity" },

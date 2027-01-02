@@ -260,7 +260,7 @@
     },
     "featureChange": {
       "additionalProperties": false,
-      "description": "Something that appeared, changed or disappeared. Without \"before\" it is new, and without \"after\" it is gone.",
+      "description": "Something that appeared, changed or disappeared. Without \"before\" it is new, and without \"after\" it is gone. With both, they are the same kind of feature.",
       "minProperties": 1,
       "properties": {
         "after": {

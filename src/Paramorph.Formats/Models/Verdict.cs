@@ -9,6 +9,6 @@ public enum Verdict
     /// <summary>Something is wrong.</summary>
     Fail,
 
-    /// <summary>What was asked for is there, and nothing else changed.</summary>
+    /// <summary>What was asked for is there, and nothing changed without being asked. Side effects may still be listed.</summary>
     Pass,
 }
