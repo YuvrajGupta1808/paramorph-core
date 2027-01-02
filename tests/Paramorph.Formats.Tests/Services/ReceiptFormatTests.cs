@@ -30,6 +30,7 @@ public sealed class ReceiptFormatTests
         { "kept-hole-among-the-unexpected-changes", FormatProblemKind.BrokenRule, "/kept/0" },
         { "kept-hole-from-its-upper-end", FormatProblemKind.BrokenRule, "/kept/0" },
         { "kept-hole-listed-twice", FormatProblemKind.BrokenRule, "/kept/1" },
+        { "kept-hole-that-was-changed-as-asked", FormatProblemKind.BrokenRule, "/kept/0" },
         { "kept-hole-with-a-wrong-direction", FormatProblemKind.BrokenRule, "/kept/0" },
         { "missed-with-the-wanted-size", FormatProblemKind.BrokenRule, "/asked/0" },
         { "missed-without-a-measured-size", FormatProblemKind.SchemaMismatch, "/asked" },
@@ -213,6 +214,23 @@ public sealed class ReceiptFormatTests
         var result = _format.Read(ExampleFiles.ToText(receipt));
 
         Assert.Equal(new FormatProblem(FormatProblemKind.SchemaMismatch, $"/asked/0/{fieldName}"), result.Problem);
+    }
+
+    [Theory]
+    [InlineData(10, true)]
+    [InlineData(10.001, true)]
+    [InlineData(10.0011, false)]
+    public void Read_AcceptsAKeptHole_OnlyWhenItsAskedSizeStayed(double measuredMillimetres, bool isAccepted)
+    {
+        var receipt = ExampleFiles.ReadNode(Format, "changed-hole-from-quick-check");
+        var askedSize = receipt["asked"]![0]!;
+        askedSize["measuredMillimetres"] = measuredMillimetres;
+        askedSize["wantedMillimetres"] = measuredMillimetres;
+        receipt["kept"]![0]!["feature"] = askedSize["subject"]!.DeepClone();
+
+        var result = _format.Read(ExampleFiles.ToText(receipt));
+
+        Assert.Equal(isAccepted, result.IsValid);
     }
 
     [Theory]

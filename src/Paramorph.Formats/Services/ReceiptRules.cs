@@ -36,11 +36,13 @@ internal sealed class ReceiptRules : IFormatRules<Receipt>
                 || (FindId(keptFeature.Feature) is { } id && !knownIds.Add(id)));
     }
 
-    // What was kept and what changed are both shown as they were before, so their IDs come from the same file.
+    // What was kept, what changed and what was asked for on a changed part are all shown as they were before, so
+    // their IDs come from the same file.
     private static string? FindKeptFeatureThatChanged(Receipt value)
     {
         var changedIds = value.SideEffects.Concat(value.Unexpected)
             .Select(change => FindId(change.Before))
+            .Concat(value.Asked.Where(HasChanged).Select(askedSize => FindId(askedSize.Subject)))
             .OfType<string>()
             .ToHashSet(StringComparer.Ordinal);
         return ListRules.FindBrokenEntry(
@@ -48,6 +50,15 @@ internal sealed class ReceiptRules : IFormatRules<Receipt>
             KeptLocation,
             keptFeature => keptFeature.IsKept && FindId(keptFeature.Feature) is { } id && changedIds.Contains(id));
     }
+
+    // A size that could not be measured, or that a new part has for the first time, is not known to have changed.
+    private static bool HasChanged(AskedSize askedSize) =>
+        askedSize.MeasuredMillimetres is { } measuredMillimetres
+        && askedSize.PreviousMillimetres is { } previousMillimetres
+        && !IsSameSize(measuredMillimetres, previousMillimetres);
+
+    private static bool IsSameSize(double firstMillimetres, double secondMillimetres) =>
+        Math.Abs(firstMillimetres - secondMillimetres) <= DoneToleranceMillimetres + RoundingMillimetres;
 
     private static string? FindId(Feature? feature) => feature switch
     {
@@ -68,7 +79,7 @@ internal sealed class ReceiptRules : IFormatRules<Receipt>
 
     private static bool HasWantedSize(AskedSize askedSize) =>
         askedSize.MeasuredMillimetres is { } measuredMillimetres
-        && Math.Abs(measuredMillimetres - askedSize.WantedMillimetres) <= DoneToleranceMillimetres + RoundingMillimetres;
+        && IsSameSize(measuredMillimetres, askedSize.WantedMillimetres);
 
     private static bool IsSoundOrEmpty(Feature? feature) => feature is null || GeometryRules.IsSound(feature);
 }

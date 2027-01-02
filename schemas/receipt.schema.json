@@ -701,7 +701,7 @@
       ]
     },
     "kept": {
-      "description": "What had to stay as it was. Each face or hole is listed once. A feature with \"isKept\" true is not also the \"before\" of a change, which is compared by its ID.",
+      "description": "What had to stay as it was. Each face or hole is listed once. A feature with \"isKept\" true is not also the \"before\" of a change, which is compared by its ID. Nor is it a hole under \"asked\" whose size changed. A face of a distance under \"asked\" is not checked, because either of the two faces may have moved.",
       "items": {
         "$ref": "#/$defs/keptFeature"
       },
