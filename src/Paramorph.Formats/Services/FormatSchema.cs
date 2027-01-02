@@ -7,15 +7,15 @@ namespace Paramorph.Formats.Services;
 /// <summary>One JSON Schema from the <c>schemas</c> folder, which is built into this library.</summary>
 internal sealed class FormatSchema
 {
-    // The parts of a schema that may fail without a mistake: a condition that does not hold, and the
-    // entries of a list that are not the one which the list has to contain.
-    private static readonly string[] _searchSegments = ["/contains/", "/if/"];
-
     // Finding the place in a hostile text takes about 3 seconds for 1 MB. Up to this size it takes well under one.
     private const int MaxExplainedTextBytes = 128 * 1024;
 
     private const int ResultsCapacity = 16;
     private const string SchemaAddress = "https://github.com/YuvrajGupta1808/paramorph-core/schemas/";
+
+    // The parts of a schema that may fail without a mistake: a condition that does not hold, and the
+    // entries of a list that are not the one which the list has to contain.
+    private static readonly string[] _searchSegments = ["/contains/", "/if/"];
 
     private readonly JsonSchema _schema;
 

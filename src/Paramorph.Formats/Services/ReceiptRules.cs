@@ -6,15 +6,17 @@ namespace Paramorph.Formats.Services;
 internal sealed class ReceiptRules : IFormatRules<Receipt>
 {
     private const string AskedLocation = "/asked";
-    private const string KeptLocation = "/kept";
-    private const string SideEffectsLocation = "/sideEffects";
-    private const string UnexpectedLocation = "/unexpected";
 
     // Ten times finer than the smallest change that a person can ask for, which is 0.01 mm.
     private const double DoneToleranceMillimetres = 0.001;
 
+    private const string KeptLocation = "/kept";
+
     // 20.001 minus 20 is a little more than 0.001 in binary numbers. This is far below any size that counts.
     private const double RoundingMillimetres = 1e-9;
+
+    private const string SideEffectsLocation = "/sideEffects";
+    private const string UnexpectedLocation = "/unexpected";
 
     /// <inheritdoc />
     public string? FindBrokenRule(Receipt value) =>

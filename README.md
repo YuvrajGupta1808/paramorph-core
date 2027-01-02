@@ -41,7 +41,7 @@ The tests use no network. Besides them, CI checks [the pull request itself](http
 None of these connections exists yet. This is the plan:
 
 - [agent-create](https://github.com/YuvrajGupta1808/paramorph-agent-create), [agent-rebuild](https://github.com/YuvrajGupta1808/paramorph-agent-rebuild) and [server](https://github.com/YuvrajGupta1808/paramorph-server): the repos expected to use this code.
-- [app](https://github.com/YuvrajGupta1808/paramorph-app): the CAD app that the connection in this repo is for. It reads and writes the part description and the receipt.
+- [app](https://github.com/YuvrajGupta1808/paramorph-app): the CAD app that the connection in this repo is for. It writes the part description and reads the receipt.
 - [checker](https://github.com/YuvrajGupta1808/paramorph-checker): gives the result that decides whether the retry loop tries again, as a receipt.
 
 The full list of repos is in [paramorph-studio](https://github.com/YuvrajGupta1808/paramorph-studio/tree/develop#repositories).

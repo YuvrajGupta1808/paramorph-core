@@ -154,7 +154,7 @@
       "description": "A round hole with one diameter.",
       "properties": {
         "axisDirection": {
-          "description": "The direction of the axis. It leads away from axisPointMillimetres, so the first of Z, Y and X that is not zero is above zero.",
+          "description": "The direction of the axis. It leads away from axisPointMillimetres, so the first of Z, Y and X that is farther than 0.00001 from zero is above zero.",
           "$ref": "#/$defs/direction"
         },
         "axisPointMillimetres": {
@@ -340,7 +340,7 @@
       "type": "object"
     },
     "volume": {
-      "description": "A volume in cubic millimetres. The largest one fills the box between the limits of the coordinates. A part is not larger than the box around it.",
+      "description": "A volume in cubic millimetres. The largest one fills the box between the limits of the coordinates. A part is not larger than the box around it. A rounding error of one millionth of the box is accepted.",
       "exclusiveMinimum": 0,
       "maximum": 8000000000000000,
       "type": "number"

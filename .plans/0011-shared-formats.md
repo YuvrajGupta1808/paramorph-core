@@ -75,7 +75,7 @@ What the app measured. Every face and hole gets an ID, which holds for this one 
 - At most 1,000 faces, the limit of the app's preview. At most 500 holes.
 - `kind` is `cone`, `cylinder`, `other`, `plane`, `sphere` or `torus`. Each kind but `other` has the numbers that define its surface, such as axis and diameter for a cylinder.
 - A hole's `axisPointMillimetres` is one end of the hole, and the hole runs from there along `axisDirection`.
-- The volume is never larger than the box around the part.
+- The volume is never larger than the box around the part, apart from a rounding error of one millionth.
 - The list may hold several faces on one surface. Whoever compares two parts compares surfaces.
 - It fits a new part as well as a changed one. Which holes and faces the AI may change is not in it. That comes with the change request.
 

@@ -29,8 +29,8 @@ internal static class KnownFieldNames
         .Select(property => JsonNamingPolicy.CamelCase.ConvertName(property.Name))
         .ToFrozenSet(StringComparer.Ordinal);
 
-    // The first two say what is wrong with a text, and coordinates are three numbers in JSON. The names of their
-    // properties are in no format.
+    // FormatProblem and FormatResult say what is wrong with a text, and coordinates are three numbers in JSON. The
+    // names of their properties are in no format.
     private static bool IsOutsideTheFormats(Type type) =>
         type == typeof(Coordinates)
         || type == typeof(FormatProblem)

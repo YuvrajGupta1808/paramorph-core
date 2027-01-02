@@ -193,7 +193,7 @@ public sealed class PartDescriptionFormatTests
     }
 
     [Fact]
-    public void Read_NamesTheKind_WhenAFaceHasNone()
+    public void Read_NamesTheFace_WhenItsKindIsMissing()
     {
         var description = ExampleFiles.ReadNode(Format, "plate");
         description["faces"]![0]!.AsObject().Remove("kind");

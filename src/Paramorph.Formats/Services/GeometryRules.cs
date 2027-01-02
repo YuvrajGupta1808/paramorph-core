@@ -5,12 +5,12 @@ namespace Paramorph.Formats.Services;
 /// <summary>Rules about shapes that more than one format needs.</summary>
 internal static class GeometryRules
 {
-    // A direction that was saved with six decimals still passes.
-    private const double UnitLengthTolerance = 1e-5;
-
     // Binary numbers put a value at a limit just past it: 1.00001 minus 1 is more than 0.00001. This is far below
     // both tolerances.
     private const double RoundingError = 1e-9;
+
+    // A direction that was saved with six decimals still passes.
+    private const double UnitLengthTolerance = 1e-5;
 
     // The volume and the box are measured apart, so a block may be larger than its box by rounding.
     private const double VolumeToleranceRatio = 1e-6;
@@ -62,7 +62,8 @@ internal static class GeometryRules
 
     /// <summary>Tells whether a hole is described from its lower end, with a direction of length 1.</summary>
     /// <param name="hole">The hole to check.</param>
-    /// <returns>True when its direction has length 1 and the first of Z, Y and X that is not zero is above zero.</returns>
+    /// <returns>True when its direction has length 1 and the first of Z, Y and X that is farther than 0.00001 from
+    /// zero is above zero.</returns>
     public static bool IsSound(Hole hole) => IsUnit(hole.AxisDirection) && LeadsUpwards(hole.AxisDirection);
 
     /// <summary>Tells whether the shape of a feature does not contradict itself.</summary>
