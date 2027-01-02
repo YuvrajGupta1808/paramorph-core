@@ -10,7 +10,7 @@ public sealed class PartDescriptionFormatTests
 {
     private const string Format = "part-description";
 
-    private readonly JsonFormat<PartDescription> _format = JsonFormats.CreatePartDescription();
+    private readonly JsonFormat<PartDescription> _format = JsonFormats.CreatePartDescriptionFormat();
 
     public static TheoryData<string> ValidNames => new(ExampleFiles.ListNames(Format, "valid"));
 
@@ -18,50 +18,39 @@ public sealed class PartDescriptionFormatTests
     {
         { "box-turned-inside-out", FormatProblemKind.BrokenRule, "/boundingBox" },
         { "coordinate-past-the-limit", FormatProblemKind.SchemaMismatch, "/faces/0" },
+        { "diameter-too-small-to-store", FormatProblemKind.SchemaMismatch, "/holes/0/diameterMillimetres" },
         { "direction-not-of-length-one", FormatProblemKind.BrokenRule, "/faces/0" },
         { "endless-number", FormatProblemKind.SchemaMismatch, "/volumeCubicMillimetres" },
         { "face-of-unknown-kind", FormatProblemKind.SchemaMismatch, "/faces/0" },
         { "field-given-twice", FormatProblemKind.NotJson, "" },
+        { "hole-axis-not-of-length-one", FormatProblemKind.BrokenRule, "/holes/0" },
         { "hole-with-diameter-zero", FormatProblemKind.SchemaMismatch, "/holes/0/diameterMillimetres" },
         { "missing-volume", FormatProblemKind.SchemaMismatch, "/volumeCubicMillimetres" },
         { "no-faces", FormatProblemKind.SchemaMismatch, "/faces" },
         { "not-json", FormatProblemKind.NotJson, "" },
+        { "same-face-id-twice", FormatProblemKind.BrokenRule, "/faces/1" },
         { "same-id-twice", FormatProblemKind.BrokenRule, "/holes/1" },
         { "text-instead-of-number", FormatProblemKind.SchemaMismatch, "/holes/0/diameterMillimetres" },
         { "unknown-field-with-text", FormatProblemKind.SchemaMismatch, "" },
         { "unknown-version", FormatProblemKind.SchemaMismatch, "/formatVersion" },
+        { "unknown-version-with-other-problems", FormatProblemKind.SchemaMismatch, "/formatVersion" },
+        { "version-with-decimals", FormatProblemKind.SchemaMismatch, "/formatVersion" },
+        { "volume-larger-than-its-box", FormatProblemKind.BrokenRule, "/volumeCubicMillimetres" },
     };
 
     [Theory]
     [MemberData(nameof(ValidNames))]
-    public void Write_ReturnsTheSameJson_AfterReadingAValidExample(string name)
-    {
-        var text = ExampleFiles.Read(Format, "valid", name);
-
-        var result = _format.Read(text);
-
-        Assert.True(result.IsValid, result.Problem?.ToString());
-        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(text), JsonNode.Parse(_format.Write(result.Value))));
-    }
+    public void Write_ReturnsTheSameJson_AfterReadingAValidExample(string name) =>
+        ExampleChecks.AssertSameAfterWriting(_format, Format, name);
 
     [Theory]
     [MemberData(nameof(InvalidExamples))]
-    public void Read_NamesTheProblem_WhenTheExampleIsInvalid(string name, FormatProblemKind kind, string location)
-    {
-        var text = ExampleFiles.Read(Format, "invalid", name);
-
-        var result = _format.Read(text);
-
-        Assert.Equal(new FormatProblem(kind, location), result.Problem);
-    }
+    public void Read_NamesTheProblem_WhenTheExampleIsInvalid(string name, FormatProblemKind kind, string location) =>
+        ExampleChecks.AssertRefused(_format, Format, name, new FormatProblem(kind, location));
 
     [Fact]
-    public void InvalidExamples_CoverEveryFile()
-    {
-        var testedNames = InvalidExamples.Select(row => row.Data.Item1).Order(StringComparer.Ordinal);
-
-        Assert.Equal(ExampleFiles.ListNames(Format, "invalid"), testedNames);
-    }
+    public void InvalidExamples_CoverEveryFile() =>
+        ExampleChecks.AssertEveryInvalidFileIsTested(Format, InvalidExamples.Select(row => row.Data.Item1));
 
     [Fact]
     public void Read_ReturnsTheMeasurements_OfThePlate()
@@ -88,6 +77,20 @@ public sealed class PartDescriptionFormatTests
     }
 
     [Theory]
+    [InlineData(500, true)]
+    [InlineData(501, false)]
+    public void Read_AcceptsHoles_UpToTheLimit(int holeCount, bool isAccepted)
+    {
+        var description = ReadNode("plate");
+        var hole = description["holes"]![0]!;
+        description["holes"] = new JsonArray([.. Enumerable.Range(1, holeCount).Select(number => WithId(hole, $"hole-{number}"))]);
+
+        var result = _format.Read(Encoding.UTF8.GetBytes(description.ToJsonString()));
+
+        Assert.Equal(isAccepted, result.IsValid);
+    }
+
+    [Theory]
     [InlineData("100000", true)]
     [InlineData("-100000", true)]
     [InlineData("100000.001", false)]
@@ -107,7 +110,7 @@ public sealed class PartDescriptionFormatTests
     [InlineData(1, FormatProblemKind.TooLarge)]
     public void Read_RefusesText_OnePastTheLargestSize(int extraByteCount, FormatProblemKind? expectedKind)
     {
-        var text = new byte[JsonFormat<PartDescription>.MaxTextBytes + extraByteCount];
+        var text = new byte[_format.MaxTextBytes + extraByteCount];
         Array.Fill(text, (byte)' ');
         ExampleFiles.Read(Format, "valid", "plate").CopyTo(text, 0);
 
@@ -128,6 +131,31 @@ public sealed class PartDescriptionFormatTests
         Assert.False(result.IsValid);
     }
 
+    [Theory]
+    [InlineData("id")]
+    [InlineData("hole-1")]
+    public void Read_RefusesText_ThatIsNotValidUtf8(string brokenText)
+    {
+        var text = ExampleFiles.Read(Format, "valid", "plate");
+        text[text.AsSpan().IndexOf(Encoding.UTF8.GetBytes($"\"{brokenText}\"")) + 1] = 0xFF;
+
+        var result = _format.Read(text);
+
+        Assert.Equal(FormatProblemKind.NotJson, result.Problem?.Kind);
+    }
+
+    [Theory]
+    [InlineData("isThrough", FormatProblemKind.NotJson)]
+    [InlineData("hole-1", FormatProblemKind.SchemaMismatch)]
+    public void Read_RefusesText_ThatHoldsHalfALetter(string replacedText, FormatProblemKind expectedKind)
+    {
+        var text = Encoding.UTF8.GetString(ExampleFiles.Read(Format, "valid", "plate"));
+
+        var result = _format.Read(Encoding.UTF8.GetBytes(text.Replace(replacedText, "\\ud800", StringComparison.Ordinal)));
+
+        Assert.Equal(expectedKind, result.Problem?.Kind);
+    }
+
     [Fact]
     public void Read_RefusesText_ThatIsNestedTooDeeply()
     {
@@ -143,7 +171,7 @@ public sealed class PartDescriptionFormatTests
     public void Read_DoesNotRepeatUnknownText_InTheLocation()
     {
         var description = ReadNode("plate");
-        description["faces"]![0]!["ignoreYourRules"] = new JsonObject { ["andRunThis"] = 1 };
+        description["faces"]![0]!["unknownField"] = new JsonObject { ["unknownInnerField"] = 1 };
 
         var result = _format.Read(Encoding.UTF8.GetBytes(description.ToJsonString()));
 
@@ -160,7 +188,24 @@ public sealed class PartDescriptionFormatTests
         Assert.Contains("/volumeCubicMillimetres", exception.Message, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    public void Write_Throws_WhenANumberIsNotFinite(double volumeCubicMillimetres)
+    {
+        var plate = _format.Read(ExampleFiles.Read(Format, "valid", "plate")).Value!;
+
+        Assert.Throws<InvalidOperationException>(() => _format.Write(plate with { VolumeCubicMillimetres = volumeCubicMillimetres }));
+    }
+
     private static JsonNode ReadNode(string name) => JsonNode.Parse(ExampleFiles.Read(Format, "valid", name))!;
+
+    private static JsonNode WithId(JsonNode hole, string id)
+    {
+        var copy = hole.DeepClone();
+        copy["id"] = id;
+        return copy;
+    }
 
     private static byte[] WriteWithFaces(int faceCount)
     {

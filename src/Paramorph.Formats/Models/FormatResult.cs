@@ -26,6 +26,5 @@ public sealed class FormatResult<TFormat>
 
     internal static FormatResult<TFormat> Accept(TFormat value) => new(value, null);
 
-    internal static FormatResult<TFormat> Refuse(FormatProblemKind kind, string location) =>
-        new(null, new FormatProblem(kind, location));
+    internal static FormatResult<TFormat> Refuse(FormatProblem problem) => new(null, problem);
 }

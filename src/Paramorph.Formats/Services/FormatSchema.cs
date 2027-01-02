@@ -7,6 +7,12 @@ namespace Paramorph.Formats.Services;
 /// <summary>One JSON Schema from the <c>schemas</c> folder, which is built into this library.</summary>
 internal sealed class FormatSchema
 {
+    // The path of the schema that led to a condition. A condition that does not hold is no mistake.
+    private const string ConditionSegment = "/if";
+
+    // Finding the place in a hostile text takes seconds. The largest part description is smaller than this.
+    private const int MaxExplainedTextBytes = 1024 * 1024;
+
     private const int ResultsCapacity = 16;
     private const string SchemaAddress = "https://github.com/YuvrajGupta1808/paramorph-core/schemas/";
 
@@ -22,14 +28,20 @@ internal sealed class FormatSchema
         _schema = JsonSchema.FromText(Encoding.UTF8.GetString(ReadBuiltInSchema(fileName)), SchemaAddress + fileName, options);
     }
 
-    /// <summary>Finds the first place where a text does not match the schema.</summary>
+    /// <summary>Finds the most exact place where a text does not match the schema.</summary>
     /// <param name="text">A text that is known to be JSON.</param>
-    /// <returns>The place as a JSON pointer, which may hold unknown text, or null when the text matches.</returns>
+    /// <returns>The place as a JSON pointer, which may hold unknown text, or null when the text matches. Empty for a
+    /// large text, where the search would take too long.</returns>
     public string? FindMismatch(ReadOnlyMemory<byte> text)
     {
         if (_schema.Validate(text))
         {
             return null;
+        }
+
+        if (text.Length > MaxExplainedTextBytes)
+        {
+            return string.Empty;
         }
 
         using var results = JsonSchemaResultsCollector.Create(JsonSchemaResultsLevel.Detailed, ResultsCapacity);
@@ -38,7 +50,7 @@ internal sealed class FormatSchema
         foreach (var result in results.EnumerateResults())
         {
             var candidate = result.GetDocumentEvaluationLocationText();
-            if (!result.IsMatch && candidate.Length > location.Length)
+            if (!result.IsMatch && !IsCondition(result.GetEvaluationLocationText()) && candidate.Length > location.Length)
             {
                 location = candidate;
             }
@@ -53,6 +65,9 @@ internal sealed class FormatSchema
         schema = isKnown ? ReadBuiltInSchema(address[SchemaAddress.Length..]) : ReadOnlyMemory<byte>.Empty;
         return isKnown;
     }
+
+    private static bool IsCondition(string evaluationLocation) =>
+        $"{evaluationLocation}/".Contains($"{ConditionSegment}/", StringComparison.Ordinal);
 
     private static byte[] ReadBuiltInSchema(string fileName)
     {

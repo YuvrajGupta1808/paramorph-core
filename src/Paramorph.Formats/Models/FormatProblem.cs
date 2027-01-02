@@ -1,10 +1,10 @@
 namespace Paramorph.Formats.Models;
 
-/// <summary>The first problem that was found in a text.</summary>
+/// <summary>Why a text was refused.</summary>
 /// <param name="Kind">What is wrong.</param>
 /// <param name="Location">
-/// Where it is, or the object around it, as a JSON pointer made of known field names only.
-/// It never repeats unknown text.
+/// The most exact place that is known, as a JSON pointer made of known field names only. It is empty for
+/// the whole text, and it never repeats unknown text. A text with several problems gets one of their places.
 /// </param>
 public sealed record FormatProblem(
     FormatProblemKind Kind,

@@ -9,12 +9,12 @@
     <Content Include="../../schemas/**/*.json" CopyToOutputDirectory="PreserveNewest" LinkBase="schemas" />
   </ItemGroup>
   <ItemGroup>
-    <Using Include="Xunit" />
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Paramorph.Formats/Paramorph.Formats.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="xunit.v3" Version="4.0.4" />
+    <Using Include="Xunit" />
   </ItemGroup>
 </Project>

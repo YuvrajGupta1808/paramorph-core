@@ -18,7 +18,7 @@ public sealed record Receipt(
     IReadOnlyList<VerdictReason> VerdictReasons)
 {
     /// <summary>The version that this code reads and writes.</summary>
-    public const int CurrentFormatVersion = 1;
+    internal const int CurrentFormatVersion = 1;
 
     /// <summary>The version of the format.</summary>
     public int FormatVersion { get; init; } = CurrentFormatVersion;

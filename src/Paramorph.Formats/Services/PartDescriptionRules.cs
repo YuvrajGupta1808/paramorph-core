@@ -13,34 +13,23 @@ internal sealed class PartDescriptionRules : IFormatRules<PartDescription>
             return "/boundingBox";
         }
 
+        if (!GeometryRules.FitsInto(value.VolumeCubicMillimetres, value.BoundingBox))
+        {
+            return "/volumeCubicMillimetres";
+        }
+
         return FindBrokenFace(value.Faces) ?? FindBrokenHole(value.Holes);
     }
 
     private static string? FindBrokenFace(IReadOnlyList<Face> faces)
     {
         var knownIds = new HashSet<string>(StringComparer.Ordinal);
-        for (var index = 0; index < faces.Count; index++)
-        {
-            if (!knownIds.Add(faces[index].Id) || !GeometryRules.HasUnitDirection(faces[index]))
-            {
-                return $"/faces/{index}";
-            }
-        }
-
-        return null;
+        return ListRules.FindBrokenEntry(faces, "/faces", face => !knownIds.Add(face.Id) || !GeometryRules.HasUnitDirection(face));
     }
 
     private static string? FindBrokenHole(IReadOnlyList<Hole> holes)
     {
         var knownIds = new HashSet<string>(StringComparer.Ordinal);
-        for (var index = 0; index < holes.Count; index++)
-        {
-            if (!knownIds.Add(holes[index].Id) || !GeometryRules.IsUnit(holes[index].AxisDirection))
-            {
-                return $"/holes/{index}";
-            }
-        }
-
-        return null;
+        return ListRules.FindBrokenEntry(holes, "/holes", hole => !knownIds.Add(hole.Id) || !GeometryRules.IsUnit(hole.AxisDirection));
     }
 }

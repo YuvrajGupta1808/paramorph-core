@@ -2,80 +2,27 @@ using Paramorph.Formats.Models;
 
 namespace Paramorph.Formats.Services;
 
-/// <summary>Checks that the verdict of a receipt agrees with its lists.</summary>
+/// <summary>Checks the sizes and shapes of a receipt. Its schema checks that the verdict agrees with the lists.</summary>
 internal sealed class ReceiptRules : IFormatRules<Receipt>
 {
+    // Ten times finer than the smallest change that a person can ask for, which is 0.01 mm.
+    private const double DoneToleranceMillimetres = 0.001;
+
     /// <inheritdoc />
     public string? FindBrokenRule(Receipt value) =>
-        FindBrokenAskedSize(value.Asked)
-        ?? FindBrokenKeptFeature(value.Kept)
-        ?? FindBrokenChange(value.SideEffects, "/sideEffects")
-        ?? FindBrokenChange(value.Unexpected, "/unexpected")
-        ?? FindBrokenVerdict(value);
+        ListRules.FindBrokenEntry(value.Asked, "/asked", askedSize => !IsSound(askedSize))
+        ?? ListRules.FindBrokenEntry(value.Kept, "/kept", keptFeature => !GeometryRules.IsSound(keptFeature.Feature))
+        ?? ListRules.FindBrokenEntry(value.SideEffects, "/sideEffects", change => !IsSound(change))
+        ?? ListRules.FindBrokenEntry(value.Unexpected, "/unexpected", change => !IsSound(change));
 
-    private static string? FindBrokenAskedSize(IReadOnlyList<AskedSize> askedSizes)
-    {
-        for (var index = 0; index < askedSizes.Count; index++)
-        {
-            var askedSize = askedSizes[index];
-            var isMeasuredWhenDone = !askedSize.IsDone || askedSize.MeasuredMillimetres is not null;
-            if (!isMeasuredWhenDone || !HasQuantity(askedSize.Subject, askedSize.Quantity) || !GeometryRules.IsSound(askedSize.Subject))
-            {
-                return $"/asked/{index}";
-            }
-        }
+    private static bool IsSound(AskedSize askedSize) =>
+        GeometryRules.IsSound(askedSize.Subject) && (!askedSize.IsDone || HasWantedSize(askedSize));
 
-        return null;
-    }
+    private static bool IsSound(FeatureChange change) => IsSoundOrEmpty(change.After) && IsSoundOrEmpty(change.Before);
 
-    private static string? FindBrokenChange(IReadOnlyList<FeatureChange> changes, string location)
-    {
-        for (var index = 0; index < changes.Count; index++)
-        {
-            if (!IsSoundOrEmpty(changes[index].After) || !IsSoundOrEmpty(changes[index].Before))
-            {
-                return $"{location}/{index}";
-            }
-        }
-
-        return null;
-    }
-
-    private static string? FindBrokenKeptFeature(IReadOnlyList<KeptFeature> keptFeatures)
-    {
-        for (var index = 0; index < keptFeatures.Count; index++)
-        {
-            if (!GeometryRules.IsSound(keptFeatures[index].Feature))
-            {
-                return $"/kept/{index}";
-            }
-        }
-
-        return null;
-    }
-
-    private static string? FindBrokenVerdict(Receipt receipt)
-    {
-        var isPass = receipt.Verdict == Verdict.Pass;
-        if (isPass == (receipt.VerdictReasons.Count > 0))
-        {
-            return "/verdictReasons";
-        }
-
-        return isPass && HasMistake(receipt) ? "/verdict" : null;
-    }
-
-    private static bool HasMistake(Receipt receipt) =>
-        receipt.Unexpected.Count > 0
-        || receipt.Asked.Any(askedSize => !askedSize.IsDone)
-        || receipt.Kept.Any(keptFeature => !keptFeature.IsKept);
-
-    private static bool HasQuantity(Feature subject, SizeQuantity quantity) => quantity switch
-    {
-        SizeQuantity.Distance => subject is FacePairFeature,
-        SizeQuantity.SizeX or SizeQuantity.SizeY or SizeQuantity.SizeZ => subject is PartFeature,
-        _ => subject is HoleFeature,
-    };
+    private static bool HasWantedSize(AskedSize askedSize) =>
+        askedSize.MeasuredMillimetres is { } measuredMillimetres
+        && Math.Abs(measuredMillimetres - askedSize.WantedMillimetres) <= DoneToleranceMillimetres;
 
     private static bool IsSoundOrEmpty(Feature? feature) => feature is null || GeometryRules.IsSound(feature);
 }

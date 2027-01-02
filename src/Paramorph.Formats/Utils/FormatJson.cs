@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Unicode;
 
 namespace Paramorph.Formats.Utils;
 
@@ -10,6 +11,8 @@ internal static class FormatJson
     // The deepest format has 7 levels. More means somebody tries to use up the stack.
     private const int MaxDepth = 16;
 
+    private const string VersionName = "formatVersion";
+
     private static readonly JsonDocumentOptions _documentOptions = new()
     {
         AllowDuplicateProperties = false,
@@ -17,6 +20,9 @@ internal static class FormatJson
     };
 
     private static readonly JsonSerializerOptions _serializerOptions = CreateSerializerOptions();
+
+    /// <summary>The place of the version in every format, as a JSON pointer.</summary>
+    internal static string VersionLocation => $"/{VersionName}";
 
     /// <summary>The settings themselves, so that a test can compare the types with the schemas.</summary>
     internal static JsonSerializerOptions SerializerOptions => _serializerOptions;
@@ -30,11 +36,35 @@ internal static class FormatJson
         JsonSerializer.Deserialize<TFormat>(text.Span, _serializerOptions)
         ?? throw new JsonException("A text that matches its schema is never null.");
 
+    /// <summary>Tells whether a text names another version than the one that is read.</summary>
+    /// <param name="text">A text that is known to be JSON.</param>
+    /// <param name="formatVersion">The version that is read.</param>
+    /// <returns>True when the version is there and is not exactly this whole number.</returns>
+    public static bool HasOtherVersion(ReadOnlyMemory<byte> text, int formatVersion)
+    {
+        using var document = JsonDocument.Parse(text, _documentOptions);
+        if (document.RootElement.ValueKind != JsonValueKind.Object
+            || !document.RootElement.TryGetProperty(VersionName, out var version))
+        {
+            return false;
+        }
+
+        return version.ValueKind != JsonValueKind.Number
+            || !version.TryGetInt32(out var number)
+            || number != formatVersion;
+    }
+
     /// <summary>Tells whether a text is JSON in which no object gives a field twice.</summary>
     /// <param name="text">The text in UTF-8.</param>
     /// <returns>True when it can be read.</returns>
     public static bool IsJson(ReadOnlyMemory<byte> text)
     {
+        // The JSON reader looks at the letters of a name late and then fails in another way.
+        if (!Utf8.IsValid(text.Span))
+        {
+            return false;
+        }
+
         try
         {
             using var document = JsonDocument.Parse(text, _documentOptions);
@@ -42,6 +72,11 @@ internal static class FormatJson
         }
         catch (JsonException)
         {
+            return false;
+        }
+        catch (InvalidOperationException)
+        {
+            // A name holds half of a two-part letter, such as "\ud800".
             return false;
         }
     }
@@ -59,7 +94,18 @@ internal static class FormatJson
     /// <typeparam name="TFormat">The type that holds the format.</typeparam>
     /// <param name="value">The value.</param>
     /// <returns>The text in UTF-8.</returns>
-    public static byte[] Serialize<TFormat>(TFormat value) => JsonSerializer.SerializeToUtf8Bytes(value, _serializerOptions);
+    /// <exception cref="InvalidOperationException">A number is not finite.</exception>
+    public static byte[] Serialize<TFormat>(TFormat value)
+    {
+        try
+        {
+            return JsonSerializer.SerializeToUtf8Bytes(value, _serializerOptions);
+        }
+        catch (ArgumentException exception)
+        {
+            throw new InvalidOperationException("The value holds a number that is not finite.", exception);
+        }
+    }
 
     private static JsonSerializerOptions CreateSerializerOptions()
     {

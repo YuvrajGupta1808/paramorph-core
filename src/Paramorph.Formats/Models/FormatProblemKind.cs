@@ -6,7 +6,7 @@ public enum FormatProblemKind
     /// <summary>Each value is allowed, but they contradict each other.</summary>
     BrokenRule,
 
-    /// <summary>The text is not JSON, or gives a field twice.</summary>
+    /// <summary>The text is not JSON in valid UTF-8, or gives a field twice.</summary>
     NotJson,
 
     /// <summary>A field is missing, unknown or out of range.</summary>

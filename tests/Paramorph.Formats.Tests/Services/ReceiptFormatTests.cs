@@ -1,6 +1,7 @@
 using Paramorph.Formats.Models;
 using Paramorph.Formats.Services;
 using Paramorph.Formats.Tests.Utils;
+using System.Text;
 using System.Text.Json.Nodes;
 
 namespace Paramorph.Formats.Tests.Services;
@@ -9,58 +10,49 @@ public sealed class ReceiptFormatTests
 {
     private const string Format = "receipt";
 
-    private readonly JsonFormat<Receipt> _format = JsonFormats.CreateReceipt();
+    private readonly JsonFormat<Receipt> _format = JsonFormats.CreateReceiptFormat();
 
     public static TheoryData<string> ValidNames => new(ExampleFiles.ListNames(Format, "valid"));
 
     public static TheoryData<string, FormatProblemKind, string> InvalidExamples => new()
     {
         { "change-without-before-and-after", FormatProblemKind.SchemaMismatch, "/unexpected/0" },
-        { "depth-of-a-whole-part", FormatProblemKind.BrokenRule, "/asked/0" },
-        { "distance-from-a-round-face", FormatProblemKind.SchemaMismatch, "/asked/0/subject" },
-        { "done-without-a-measured-size", FormatProblemKind.BrokenRule, "/asked/0" },
-        { "fail-without-a-reason", FormatProblemKind.BrokenRule, "/verdictReasons" },
+        { "depth-of-a-whole-part", FormatProblemKind.SchemaMismatch, "/asked/0/subject/volumeCubicMillimetres" },
+        { "distance-from-a-round-face", FormatProblemKind.SchemaMismatch, "/asked/0/subject/firstFace/axisPointMillimetres" },
+        { "done-with-a-wrong-size", FormatProblemKind.BrokenRule, "/asked/0" },
+        { "done-without-a-measured-size", FormatProblemKind.SchemaMismatch, "/asked/0/measuredMillimetres" },
+        { "fail-without-a-reason", FormatProblemKind.SchemaMismatch, "/verdictReasons" },
+        { "kept-hole-with-a-wrong-direction", FormatProblemKind.BrokenRule, "/kept/0" },
+        { "negative-diameter", FormatProblemKind.SchemaMismatch, "/asked/0/measuredMillimetres" },
+        { "not-verified-with-a-changed-kept-hole", FormatProblemKind.SchemaMismatch, "/kept/0/isKept" },
+        { "not-verified-with-a-missed-size", FormatProblemKind.SchemaMismatch, "/asked/0/isDone" },
+        { "not-verified-with-an-unexpected-change", FormatProblemKind.SchemaMismatch, "/unexpected" },
         { "pass-from-the-quick-check", FormatProblemKind.SchemaMismatch, "/verdict" },
-        { "pass-with-a-changed-kept-hole", FormatProblemKind.BrokenRule, "/verdict" },
-        { "pass-with-a-missed-size", FormatProblemKind.BrokenRule, "/verdict" },
-        { "pass-with-a-reason", FormatProblemKind.BrokenRule, "/verdictReasons" },
-        { "pass-with-an-unexpected-change", FormatProblemKind.BrokenRule, "/verdict" },
+        { "pass-with-a-changed-kept-hole", FormatProblemKind.SchemaMismatch, "/kept/0/isKept" },
+        { "pass-with-a-missed-size", FormatProblemKind.SchemaMismatch, "/asked/0/isDone" },
+        { "pass-with-a-reason", FormatProblemKind.SchemaMismatch, "/verdictReasons" },
+        { "pass-with-an-unexpected-change", FormatProblemKind.SchemaMismatch, "/unexpected" },
         { "same-reason-twice", FormatProblemKind.SchemaMismatch, "/verdictReasons" },
+        { "side-effect-with-a-wrong-direction", FormatProblemKind.BrokenRule, "/sideEffects/0" },
         { "time-of-the-check", FormatProblemKind.SchemaMismatch, "" },
+        { "unexpected-box-turned-inside-out", FormatProblemKind.BrokenRule, "/unexpected/3" },
         { "unknown-verdict", FormatProblemKind.SchemaMismatch, "/verdict" },
         { "unknown-version", FormatProblemKind.SchemaMismatch, "/formatVersion" },
     };
 
     [Theory]
     [MemberData(nameof(ValidNames))]
-    public void Write_ReturnsTheSameJson_AfterReadingAValidExample(string name)
-    {
-        var text = ExampleFiles.Read(Format, "valid", name);
-
-        var result = _format.Read(text);
-
-        Assert.True(result.IsValid, result.Problem?.ToString());
-        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(text), JsonNode.Parse(_format.Write(result.Value))));
-    }
+    public void Write_ReturnsTheSameJson_AfterReadingAValidExample(string name) =>
+        ExampleChecks.AssertSameAfterWriting(_format, Format, name);
 
     [Theory]
     [MemberData(nameof(InvalidExamples))]
-    public void Read_NamesTheProblem_WhenTheExampleIsInvalid(string name, FormatProblemKind kind, string location)
-    {
-        var text = ExampleFiles.Read(Format, "invalid", name);
-
-        var result = _format.Read(text);
-
-        Assert.Equal(new FormatProblem(kind, location), result.Problem);
-    }
+    public void Read_NamesTheProblem_WhenTheExampleIsInvalid(string name, FormatProblemKind kind, string location) =>
+        ExampleChecks.AssertRefused(_format, Format, name, new FormatProblem(kind, location));
 
     [Fact]
-    public void InvalidExamples_CoverEveryFile()
-    {
-        var testedNames = InvalidExamples.Select(row => row.Data.Item1).Order(StringComparer.Ordinal);
-
-        Assert.Equal(ExampleFiles.ListNames(Format, "invalid"), testedNames);
-    }
+    public void InvalidExamples_CoverEveryFile() =>
+        ExampleChecks.AssertEveryInvalidFileIsTested(Format, InvalidExamples.Select(row => row.Data.Item1));
 
     [Fact]
     public void Write_ReturnsTheSameBytes_ForTheSameReceipt()
@@ -82,4 +74,71 @@ public sealed class ReceiptFormatTests
 
         Assert.All(receipt.Asked, askedSize => Assert.Null(askedSize.PreviousMillimetres));
     }
+
+    [Theory]
+    [InlineData("asked", 100, true)]
+    [InlineData("asked", 101, false)]
+    [InlineData("kept", 1500, true)]
+    [InlineData("kept", 1501, false)]
+    [InlineData("sideEffects", 3001, true)]
+    [InlineData("sideEffects", 3002, false)]
+    [InlineData("unexpected", 3001, true)]
+    [InlineData("unexpected", 3002, false)]
+    public void Read_AcceptsEntries_UpToTheLimitOfTheirList(string listName, int entryCount, bool isAccepted)
+    {
+        var receipt = ReadNode(listName == "sideEffects" ? "thicker-plate-with-side-effect" : "failed-change");
+        var entry = receipt[listName]![0]!;
+        receipt[listName] = new JsonArray([.. Enumerable.Range(0, entryCount).Select(_ => entry.DeepClone())]);
+
+        var result = _format.Read(Encoding.UTF8.GetBytes(receipt.ToJsonString()));
+
+        Assert.Equal(isAccepted, result.IsValid);
+    }
+
+    [Fact]
+    public void Write_AcceptsTheLargestReceipt_WithTheLongestNumbers()
+    {
+        const double LongNumber = -12345.678901234567;
+        var point = new Coordinates(LongNumber, LongNumber, LongNumber);
+        var direction = new Coordinates(-0.57735026918962573, -0.57735026918962573, -0.57735026918962573);
+        var feature = new FaceFeature(new TorusFace(-LongNumber, direction, point, "face-1000", -LongNumber, -LongNumber));
+        var failedChange = _format.Read(ExampleFiles.Read(Format, "valid", "failed-change")).Value!;
+        var largest = failedChange with
+        {
+            Kept = [.. Enumerable.Repeat(new KeptFeature(feature, false), 1500)],
+            Unexpected = [.. Enumerable.Repeat(new FeatureChange(After: feature), 3001)],
+        };
+
+        var text = _format.Write(largest);
+
+        Assert.True(text.Length <= _format.MaxTextBytes);
+    }
+
+    [Theory]
+    [InlineData(12.001, true)]
+    [InlineData(12.0011, false)]
+    public void Read_AcceptsADoneSize_WithinTheTolerance(double measuredMillimetres, bool isAccepted)
+    {
+        var receipt = ReadNode("changed-hole-from-quick-check");
+        receipt["asked"]![0]!["measuredMillimetres"] = measuredMillimetres;
+
+        var result = _format.Read(Encoding.UTF8.GetBytes(receipt.ToJsonString()));
+
+        Assert.Equal(isAccepted, result.IsValid);
+    }
+
+    [Fact]
+    public void Read_AcceptsNotVerified_WhenASizeCouldNotBeMeasured()
+    {
+        var receipt = ReadNode("changed-hole-from-quick-check");
+        var askedSize = receipt["asked"]![0]!.AsObject();
+        askedSize.Remove("measuredMillimetres");
+        askedSize["isDone"] = false;
+
+        var result = _format.Read(Encoding.UTF8.GetBytes(receipt.ToJsonString()));
+
+        Assert.True(result.IsValid, result.Problem?.ToString());
+    }
+
+    private static JsonNode ReadNode(string name) => JsonNode.Parse(ExampleFiles.Read(Format, "valid", name))!;
 }

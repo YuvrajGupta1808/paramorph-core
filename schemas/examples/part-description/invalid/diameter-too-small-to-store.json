@@ -1,0 +1,253 @@
+{
+  "boundingBox": {
+    "maximumMillimetres": [
+      60,
+      40,
+      10
+    ],
+    "minimumMillimetres": [
+      0,
+      0,
+      0
+    ]
+  },
+  "faces": [
+    {
+      "areaSquareMillimetres": 400,
+      "id": "face-1",
+      "kind": "plane",
+      "normal": [
+        -1,
+        0,
+        0
+      ],
+      "pointMillimetres": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "areaSquareMillimetres": 400,
+      "id": "face-2",
+      "kind": "plane",
+      "normal": [
+        1,
+        0,
+        0
+      ],
+      "pointMillimetres": [
+        60,
+        0,
+        0
+      ]
+    },
+    {
+      "areaSquareMillimetres": 600,
+      "id": "face-3",
+      "kind": "plane",
+      "normal": [
+        0,
+        -1,
+        0
+      ],
+      "pointMillimetres": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "areaSquareMillimetres": 600,
+      "id": "face-4",
+      "kind": "plane",
+      "normal": [
+        0,
+        1,
+        0
+      ],
+      "pointMillimetres": [
+        0,
+        40,
+        0
+      ]
+    },
+    {
+      "areaSquareMillimetres": 2264.911516,
+      "id": "face-5",
+      "kind": "plane",
+      "normal": [
+        0,
+        0,
+        -1
+      ],
+      "pointMillimetres": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "areaSquareMillimetres": 2252.345145,
+      "id": "face-6",
+      "kind": "plane",
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "pointMillimetres": [
+        0,
+        0,
+        10
+      ]
+    },
+    {
+      "areaSquareMillimetres": 188.495559,
+      "axisDirection": [
+        0,
+        0,
+        1
+      ],
+      "axisPointMillimetres": [
+        8,
+        8,
+        0
+      ],
+      "diameterMillimetres": 6,
+      "id": "face-7",
+      "kind": "cylinder"
+    },
+    {
+      "areaSquareMillimetres": 188.495559,
+      "axisDirection": [
+        0,
+        0,
+        1
+      ],
+      "axisPointMillimetres": [
+        52,
+        8,
+        0
+      ],
+      "diameterMillimetres": 6,
+      "id": "face-8",
+      "kind": "cylinder"
+    },
+    {
+      "areaSquareMillimetres": 314.159265,
+      "axisDirection": [
+        0,
+        0,
+        1
+      ],
+      "axisPointMillimetres": [
+        30,
+        20,
+        0
+      ],
+      "diameterMillimetres": 10,
+      "id": "face-9",
+      "kind": "cylinder"
+    },
+    {
+      "areaSquareMillimetres": 62.831853,
+      "axisDirection": [
+        0,
+        0,
+        1
+      ],
+      "axisPointMillimetres": [
+        8,
+        32,
+        5
+      ],
+      "diameterMillimetres": 4,
+      "id": "face-10",
+      "kind": "cylinder"
+    },
+    {
+      "areaSquareMillimetres": 12.566371,
+      "id": "face-11",
+      "kind": "plane",
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "pointMillimetres": [
+        8,
+        32,
+        5
+      ]
+    }
+  ],
+  "formatVersion": 1,
+  "holes": [
+    {
+      "axisDirection": [
+        0,
+        0,
+        1
+      ],
+      "axisPointMillimetres": [
+        8,
+        8,
+        0
+      ],
+      "depthMillimetres": 10,
+      "diameterMillimetres": 1e-999,
+      "id": "hole-1",
+      "isThrough": true
+    },
+    {
+      "axisDirection": [
+        0,
+        0,
+        1
+      ],
+      "axisPointMillimetres": [
+        52,
+        8,
+        0
+      ],
+      "depthMillimetres": 10,
+      "diameterMillimetres": 6,
+      "id": "hole-2",
+      "isThrough": true
+    },
+    {
+      "axisDirection": [
+        0,
+        0,
+        1
+      ],
+      "axisPointMillimetres": [
+        30,
+        20,
+        0
+      ],
+      "depthMillimetres": 10,
+      "diameterMillimetres": 10,
+      "id": "hole-3",
+      "isThrough": true
+    },
+    {
+      "axisDirection": [
+        0,
+        0,
+        1
+      ],
+      "axisPointMillimetres": [
+        8,
+        32,
+        5
+      ],
+      "depthMillimetres": 5,
+      "diameterMillimetres": 4,
+      "id": "hole-4",
+      "isThrough": false
+    }
+  ],
+  "volumeCubicMillimetres": 22586.283306
+}

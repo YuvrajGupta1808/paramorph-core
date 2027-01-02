@@ -64,7 +64,7 @@
       "type": "object"
     },
     "coordinate": {
-      "description": "One coordinate in millimetres. Beyond this limit the app cannot draw a part exactly enough.",
+      "description": "One coordinate in millimetres. Beyond this limit the app cannot draw a part exactly enough. A face whose axis, centre or tip lies farther away is written with the kind \"other\".",
       "maximum": 100000,
       "minimum": -100000,
       "type": "number"
@@ -151,7 +151,8 @@
           "$ref": "#/$defs/direction"
         },
         "axisPointMillimetres": {
-          "$ref": "#/$defs/point"
+          "$ref": "#/$defs/point",
+          "description": "One end of the hole. The hole runs from here along the axis direction."
         },
         "depthMillimetres": {
           "$ref": "#/$defs/length"
