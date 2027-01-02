@@ -106,6 +106,64 @@ public sealed class PartDescriptionFormatTests
     }
 
     [Theory]
+    [InlineData("0.577350, 0.577350, 0.577350", true)]
+    [InlineData("0, 0, 0.999991", true)]
+    [InlineData("0, 0, 0.999989", false)]
+    public void Read_AcceptsADirection_WithinTheTolerance(string direction, bool isAccepted)
+    {
+        var description = ReadNode("every-kind-of-face");
+        description["faces"]![0]!["axisDirection"] = JsonNode.Parse($"[{direction}]");
+
+        var result = _format.Read(Encoding.UTF8.GetBytes(description.ToJsonString()));
+
+        Assert.Equal(isAccepted, result.IsValid);
+    }
+
+    [Theory]
+    [InlineData(1_000_000.9, true)]
+    [InlineData(1_000_001.1, false)]
+    public void Read_AcceptsAVolumeAboveItsBox_WithinTheTolerance(double volumeCubicMillimetres, bool isAccepted)
+    {
+        var description = ReadNode("every-kind-of-face");
+        description["volumeCubicMillimetres"] = volumeCubicMillimetres;
+
+        var result = _format.Read(Encoding.UTF8.GetBytes(description.ToJsonString()));
+
+        Assert.Equal(isAccepted, result.IsValid);
+    }
+
+    [Theory]
+    [InlineData("areaSquareMillimetres", 1_000_000_000_000, true)]
+    [InlineData("areaSquareMillimetres", 1_000_000_000_001, false)]
+    [InlineData("diameterMillimetres", 400_000, true)]
+    [InlineData("diameterMillimetres", 400_000.001, false)]
+    public void Read_AcceptsAFaceSize_UpToTheLimit(string fieldName, double size, bool isAccepted)
+    {
+        const int CylinderIndex = 1;
+        var description = ReadNode("every-kind-of-face");
+        description["faces"]![CylinderIndex]![fieldName] = size;
+
+        var result = _format.Read(Encoding.UTF8.GetBytes(description.ToJsonString()));
+
+        Assert.Equal(isAccepted, result.IsValid);
+    }
+
+    [Theory]
+    [InlineData(8_000_000_000_000_000, true)]
+    [InlineData(8_000_000_000_000_001, false)]
+    public void Read_AcceptsAVolume_UpToTheLimit(long volumeCubicMillimetres, bool isAccepted)
+    {
+        var description = ReadNode("every-kind-of-face");
+        description["boundingBox"]!["maximumMillimetres"] = new JsonArray(100_000, 100_000, 100_000);
+        description["boundingBox"]!["minimumMillimetres"] = new JsonArray(-100_000, -100_000, -100_000);
+        description["volumeCubicMillimetres"] = volumeCubicMillimetres;
+
+        var result = _format.Read(Encoding.UTF8.GetBytes(description.ToJsonString()));
+
+        Assert.Equal(isAccepted, result.IsValid);
+    }
+
+    [Theory]
     [InlineData(0, null)]
     [InlineData(1, FormatProblemKind.TooLarge)]
     public void Read_RefusesText_OnePastTheLargestSize(int extraByteCount, FormatProblemKind? expectedKind)

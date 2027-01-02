@@ -21,7 +21,7 @@ The rules of each format are in `schemas/` as JSON Schema, with good and bad exa
 
 - The change request: which changes to a part an AI may ask for. It waits until it is settled how the AI builds new parts.
 - TypeScript types for the same formats, for the app.
-- The AI client. It can ask any AI that has an OpenAI-compatible API, and the settings say which one. One change request has to run from start to end with it ([AI-7](https://github.com/YuvrajGupta1808/paramorph-studio/blob/develop/docs/product-requirements.md#ai-features)).
+- The AI client. The requirement is that one change request runs from start to end on Gemini, through Google Cloud ([AI-7](https://github.com/YuvrajGupta1808/paramorph-studio/blob/develop/docs/product-requirements.md#ai-features)).
 - The connection to the app.
 - The retry loop: a change that fails its check goes back to the AI, up to a set number of tries ([CHG-7](https://github.com/YuvrajGupta1808/paramorph-studio/blob/develop/docs/product-requirements.md#chg-the-change-panel-stage-3)).
 

@@ -13,7 +13,28 @@ internal sealed class ReceiptRules : IFormatRules<Receipt>
         ListRules.FindBrokenEntry(value.Asked, "/asked", askedSize => !IsSound(askedSize))
         ?? ListRules.FindBrokenEntry(value.Kept, "/kept", keptFeature => !GeometryRules.IsSound(keptFeature.Feature))
         ?? ListRules.FindBrokenEntry(value.SideEffects, "/sideEffects", change => !IsSound(change))
-        ?? ListRules.FindBrokenEntry(value.Unexpected, "/unexpected", change => !IsSound(change));
+        ?? ListRules.FindBrokenEntry(value.Unexpected, "/unexpected", change => !IsSound(change))
+        ?? FindKeptFeatureThatChanged(value);
+
+    // What was kept and what changed are both shown as they were before, so their IDs come from the same file.
+    private static string? FindKeptFeatureThatChanged(Receipt value)
+    {
+        var changedIds = value.SideEffects.Concat(value.Unexpected)
+            .Select(change => FindId(change.Before))
+            .OfType<string>()
+            .ToHashSet(StringComparer.Ordinal);
+        return ListRules.FindBrokenEntry(
+            value.Kept,
+            "/kept",
+            keptFeature => keptFeature.IsKept && FindId(keptFeature.Feature) is { } id && changedIds.Contains(id));
+    }
+
+    private static string? FindId(Feature? feature) => feature switch
+    {
+        FaceFeature face => face.Face.Id,
+        HoleFeature hole => hole.Hole.Id,
+        _ => null,
+    };
 
     private static bool IsSound(AskedSize askedSize) =>
         GeometryRules.IsSound(askedSize.Subject) && askedSize.IsDone == HasWantedSize(askedSize);

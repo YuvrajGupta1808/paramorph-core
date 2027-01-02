@@ -437,8 +437,49 @@
                 }
               },
               "required": [
-                "isDone"
+                "isDone",
+                "measuredMillimetres"
               ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "else": {
+        "properties": {
+          "asked": {
+            "items": {
+              "required": [
+                "measuredMillimetres"
+              ]
+            }
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "verdictReasons": {
+            "contains": {
+              "enum": [
+                "askedSizeNotMeasured"
+              ]
+            }
+          }
+        },
+        "required": [
+          "verdictReasons"
+        ]
+      },
+      "then": {
+        "properties": {
+          "asked": {
+            "contains": {
+              "not": {
+                "required": [
+                  "measuredMillimetres"
+                ]
+              }
             }
           }
         }
@@ -541,6 +582,7 @@
           "verdictReasons": {
             "items": {
               "enum": [
+                "askedSizeNotMeasured",
                 "fileUnreadable",
                 "notComparable",
                 "notOneSolid",
@@ -612,17 +654,6 @@
           }
         ],
         "properties": {
-          "asked": {
-            "items": {
-              "properties": {
-                "isDone": {
-                  "enum": [
-                    true
-                  ]
-                }
-              }
-            }
-          },
           "verdictReasons": {
             "maxItems": 0
           }
@@ -676,10 +707,11 @@
       ]
     },
     "verdictReasons": {
-      "description": "Empty for a \"pass\". The reason for each kind of mistake is there exactly when the lists hold such a mistake. A \"fail\" names at least one mistake or \"notOneSolid\".",
+      "description": "Empty for a \"pass\". The reason for each kind of mistake, and for a size that was not measured, is there exactly when the lists show it. A \"fail\" names at least one mistake or \"notOneSolid\".",
       "items": {
         "enum": [
           "askedSizeMissed",
+          "askedSizeNotMeasured",
           "fileUnreadable",
           "keptFeatureChanged",
           "notComparable",

@@ -30,9 +30,10 @@ internal static class GeometryRules
     {
         ConeFace cone => IsUnit(cone.AxisDirection),
         CylinderFace cylinder => IsUnit(cylinder.AxisDirection),
+        OtherFace or SphereFace => true,
         PlaneFace plane => IsUnit(plane.Normal),
         TorusFace torus => IsUnit(torus.AxisDirection),
-        _ => true,
+        _ => throw new ArgumentOutOfRangeException(nameof(face)),
     };
 
     /// <summary>Tells whether the two corners of a box are the right way round.</summary>

@@ -6,6 +6,9 @@ public enum VerdictReason
     /// <summary>A size that was asked for is not there.</summary>
     AskedSizeMissed,
 
+    /// <summary>A size that was asked for could not be measured.</summary>
+    AskedSizeNotMeasured,
+
     /// <summary>A file could not be read.</summary>
     FileUnreadable,
 

@@ -31,15 +31,18 @@
       "description": "A face on a cone.",
       "properties": {
         "apexPointMillimetres": {
+          "description": "The tip of the cone.",
           "$ref": "#/$defs/point"
         },
         "areaSquareMillimetres": {
           "$ref": "#/$defs/area"
         },
         "axisDirection": {
+          "description": "The direction of the axis.",
           "$ref": "#/$defs/direction"
         },
         "halfAngleDegrees": {
+          "description": "The angle between the axis and the surface.",
           "exclusiveMaximum": 90,
           "exclusiveMinimum": 0,
           "type": "number"
@@ -77,12 +80,15 @@
           "$ref": "#/$defs/area"
         },
         "axisDirection": {
+          "description": "The direction of the axis.",
           "$ref": "#/$defs/direction"
         },
         "axisPointMillimetres": {
+          "description": "Any point on the axis.",
           "$ref": "#/$defs/point"
         },
         "diameterMillimetres": {
+          "description": "The diameter of the cylinder.",
           "$ref": "#/$defs/length"
         },
         "id": {
@@ -148,6 +154,7 @@
       "description": "A round hole with one diameter.",
       "properties": {
         "axisDirection": {
+          "description": "The direction of the axis.",
           "$ref": "#/$defs/direction"
         },
         "axisPointMillimetres": {
@@ -155,15 +162,18 @@
           "description": "One end of the hole. The hole runs from here along the axis direction."
         },
         "depthMillimetres": {
+          "description": "The length of the hole along its axis.",
           "$ref": "#/$defs/length"
         },
         "diameterMillimetres": {
+          "description": "The diameter of the hole.",
           "$ref": "#/$defs/length"
         },
         "id": {
           "$ref": "#/$defs/holeId"
         },
         "isThrough": {
+          "description": "True when the hole is open at both ends.",
           "type": "boolean"
         }
       },
@@ -227,9 +237,11 @@
           ]
         },
         "normal": {
+          "description": "The direction that points out of the part.",
           "$ref": "#/$defs/direction"
         },
         "pointMillimetres": {
+          "description": "Any point on the plane of the face.",
           "$ref": "#/$defs/point"
         }
       },
@@ -259,9 +271,11 @@
           "$ref": "#/$defs/area"
         },
         "centrePointMillimetres": {
+          "description": "The centre.",
           "$ref": "#/$defs/point"
         },
         "diameterMillimetres": {
+          "description": "The diameter of the sphere.",
           "$ref": "#/$defs/length"
         },
         "id": {
@@ -290,9 +304,11 @@
           "$ref": "#/$defs/area"
         },
         "axisDirection": {
+          "description": "The direction of the axis.",
           "$ref": "#/$defs/direction"
         },
         "centrePointMillimetres": {
+          "description": "The centre.",
           "$ref": "#/$defs/point"
         },
         "id": {
@@ -304,9 +320,11 @@
           ]
         },
         "majorDiameterMillimetres": {
+          "description": "The diameter of the circle in the middle of the ring.",
           "$ref": "#/$defs/length"
         },
         "minorDiameterMillimetres": {
+          "description": "The thickness of the ring.",
           "$ref": "#/$defs/length"
         }
       },
@@ -322,9 +340,9 @@
       "type": "object"
     },
     "volume": {
-      "description": "A volume in cubic millimetres.",
+      "description": "A volume in cubic millimetres. The largest one fills the box between the limits of the coordinates.",
       "exclusiveMinimum": 0,
-      "maximum": 1e+16,
+      "maximum": 8000000000000000,
       "type": "number"
     }
   }

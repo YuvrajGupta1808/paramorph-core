@@ -25,8 +25,11 @@ public sealed class ReceiptFormatTests
         { "fail-without-a-mistake", FormatProblemKind.SchemaMismatch, "/verdictReasons" },
         { "fail-without-a-reason", FormatProblemKind.SchemaMismatch, "/verdictReasons" },
         { "kept-face-with-a-wrong-direction", FormatProblemKind.BrokenRule, "/kept/0" },
+        { "kept-hole-among-the-side-effects", FormatProblemKind.BrokenRule, "/kept/0" },
+        { "kept-hole-among-the-unexpected-changes", FormatProblemKind.BrokenRule, "/kept/0" },
         { "kept-hole-with-a-wrong-direction", FormatProblemKind.BrokenRule, "/kept/0" },
         { "missed-with-the-wanted-size", FormatProblemKind.BrokenRule, "/asked/0" },
+        { "missed-without-a-measured-size", FormatProblemKind.SchemaMismatch, "/asked" },
         { "negative-diameter", FormatProblemKind.SchemaMismatch, "/asked/0/measuredMillimetres" },
         { "not-verified-with-a-changed-kept-hole", FormatProblemKind.SchemaMismatch, "/kept/0/isKept" },
         { "not-verified-with-a-missed-size", FormatProblemKind.SchemaMismatch, "/asked/0/isDone" },
@@ -37,15 +40,17 @@ public sealed class ReceiptFormatTests
         { "pass-with-a-changed-kept-hole", FormatProblemKind.SchemaMismatch, "/kept/0/isKept" },
         { "pass-with-a-missed-size", FormatProblemKind.SchemaMismatch, "/asked/0/isDone" },
         { "pass-with-a-reason", FormatProblemKind.SchemaMismatch, "/verdictReasons" },
-        { "pass-with-a-size-not-measured", FormatProblemKind.SchemaMismatch, "/asked/0/isDone" },
+        { "pass-with-a-size-not-measured", FormatProblemKind.SchemaMismatch, "/asked/0/measuredMillimetres" },
         { "pass-with-an-unexpected-change", FormatProblemKind.SchemaMismatch, "/unexpected" },
         { "pass-without-a-check", FormatProblemKind.SchemaMismatch, "" },
         { "quick-check-only-from-the-checker", FormatProblemKind.SchemaMismatch, "/checkedBy" },
         { "reason-without-a-changed-kept-hole", FormatProblemKind.SchemaMismatch, "/kept" },
         { "reason-without-a-missed-size", FormatProblemKind.SchemaMismatch, "/asked" },
         { "reason-without-an-unexpected-change", FormatProblemKind.SchemaMismatch, "/unexpected" },
+        { "reason-without-an-unmeasured-size", FormatProblemKind.SchemaMismatch, "/asked" },
         { "same-reason-twice", FormatProblemKind.SchemaMismatch, "/verdictReasons" },
         { "side-effect-with-a-wrong-direction", FormatProblemKind.BrokenRule, "/sideEffects/0" },
+        { "size-not-measured-without-its-reason", FormatProblemKind.SchemaMismatch, "/asked/0/measuredMillimetres" },
         { "time-of-the-check", FormatProblemKind.SchemaMismatch, "" },
         { "unexpected-box-turned-inside-out", FormatProblemKind.BrokenRule, "/unexpected/3" },
         { "unknown-verdict", FormatProblemKind.SchemaMismatch, "/verdict" },
@@ -139,19 +144,6 @@ public sealed class ReceiptFormatTests
         Assert.Equal(isAccepted, result.IsValid);
     }
 
-    [Fact]
-    public void Read_AcceptsNotVerified_WhenASizeCouldNotBeMeasured()
-    {
-        var receipt = ReadNode("changed-hole-from-quick-check");
-        var askedSize = receipt["asked"]![0]!.AsObject();
-        askedSize.Remove("measuredMillimetres");
-        askedSize["isDone"] = false;
-
-        var result = _format.Read(Encoding.UTF8.GetBytes(receipt.ToJsonString()));
-
-        Assert.True(result.IsValid, result.Problem?.ToString());
-    }
-
     [Theory]
     [InlineData("firstFace")]
     [InlineData("secondFace")]
@@ -166,9 +158,9 @@ public sealed class ReceiptFormatTests
     }
 
     [Theory]
-    [InlineData(1024 * 1024, "/verdict")]
-    [InlineData((1024 * 1024) + 1, "")]
-    public void Read_NamesNoPlace_ForABrokenTextPastOneMegabyte(int textBytes, string expectedLocation)
+    [InlineData(128 * 1024, "/verdict")]
+    [InlineData((128 * 1024) + 1, "")]
+    public void Read_NamesNoPlace_ForABrokenTextPastTheSearchLimit(int textBytes, string expectedLocation)
     {
         var text = new byte[textBytes];
         Array.Fill(text, (byte)' ');

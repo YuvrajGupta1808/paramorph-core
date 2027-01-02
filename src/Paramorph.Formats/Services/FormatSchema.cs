@@ -11,8 +11,8 @@ internal sealed class FormatSchema
     // entries of a list that are not the one which the list has to contain.
     private static readonly string[] _searchSegments = ["/contains/", "/if/"];
 
-    // Finding the place in a hostile text takes seconds. The largest part description is smaller than this.
-    private const int MaxExplainedTextBytes = 1024 * 1024;
+    // Finding the place in a hostile text takes about 3 seconds for 1 MB. Up to this size it takes well under one.
+    private const int MaxExplainedTextBytes = 128 * 1024;
 
     private const int ResultsCapacity = 16;
     private const string SchemaAddress = "https://github.com/YuvrajGupta1808/paramorph-core/schemas/";

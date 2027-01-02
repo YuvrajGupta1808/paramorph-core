@@ -107,11 +107,12 @@ What the app measured. Every face and hole gets an ID, which holds for this one 
 - `checkedBy` is `checker` or `quickCheck`. The schema refuses `pass` together with `quickCheck`.
 - A mistake in the lists makes the verdict `fail`. A size that could not be measured is no mistake, but never a `pass`.
 - A `pass` needs at least one size under `asked` or one entry under `kept`. An empty check proves nothing.
-- `verdictReasons` and the lists agree. The reason for a missed size, a changed kept feature or an unexpected change is there exactly when the lists hold one. A `fail` names one of these three or `notOneSolid`, and `quickCheckOnly` stands only in a receipt of the quick check.
+- `verdictReasons` and the lists agree. The reason for a missed size, a changed kept feature or an unexpected change is there exactly when the lists hold one, and so is `askedSizeNotMeasured` for a size that could not be measured. A `fail` names one of these three or `notOneSolid`, and `quickCheckOnly` stands only in a receipt of the quick check.
 - A size counts as done exactly when it is within 0.001 mm of the wanted one. Only a position may be below zero.
 - Each entry under `asked` is one size: what was wanted, what was measured and what it was before. A moved hole has one entry for each of X, Y and Z. A new part has no size before.
 - `subject` is the hole, the two faces or the part that has the size. It is shown as it was before the change, and a new part as it is now.
 - `quantity` is the diameter, depth or position of a hole, the distance between two flat faces, or the size of the whole part.
+- What is listed as kept stands neither under `sideEffects` nor under `unexpected`.
 - `sideEffects` holds what had to change along with it, such as a hole that got deeper in a thicker plate.
 - `unexpected` holds everything else that changed, as it was before and as it is now. One without "before" is new, and one without "after" is gone. A receipt with an entry there is always a `fail`. The list has room for every face and hole of two parts with nothing in common.
 - The receipt has no time and no random ID, so that the same two files give the same receipt (CHK-5).
@@ -121,7 +122,7 @@ The example shortens `hole`. The real one holds its position and size too.
 ### .NET types
 
 - C# records, written by hand, with the doc comments that the Dev Bible asks for. A test fails when a record and its schema do not have the same fields.
-- `JsonFormat` checks the text against the schema first and only then makes the record. What a schema cannot say, such as "a direction has length 1", it checks afterwards. It returns a failed result with the most exact place that it knows, and never the text itself. For a text over 1 MB it names no place, because the search would take seconds.
+- `JsonFormat` checks the text against the schema first and only then makes the record. What a schema cannot say, such as "a direction has length 1", it checks afterwards. It returns a failed result with the most exact place that it knows, and never the text itself. For a text over 128 KB it names no place, because the search in a hostile text of 1 MB takes seconds.
 - A part description may have 1 MB and a receipt 4 MB. Both are more than the largest true one needs.
 - The check uses [Corvus.Text.Json.Validator](https://github.com/corvus-dotnet/Corvus.JsonSchema) 5.8.20 (Apache-2.0). Tried on .NET 10: it accepted a right answer and refused an extra field, an unknown operation and a diameter of 0.
 
@@ -146,7 +147,7 @@ The next merge into `main` releases the first version, whichever step is done by
 | .NET | Every valid example is read, written again and is the same. Every invalid one is refused for the reason that its name gives |
 | .NET | One invalid example for each rule: unknown field, missing field, wrong version, too long, out of range, `1e999`, 1,001 faces, a `pass` from the quick check or without any check, a `pass` or `couldNotVerify` with a mistake in its lists, and a reason that the lists do not show |
 | .NET | Broken letters in a name or a value, and a number that is too small to store, are refused and cause no exception |
-| .NET | At the limit each list and coordinate is accepted, and one past it is refused. The largest receipt with the longest numbers can be written |
+| .NET | At the limit each list and coordinate is accepted, and one past it is refused. The same holds for each tolerance. The largest receipt with the longest numbers can be written |
 | .NET | Each record has the same fields as its schema, and each list of words the same words |
 | TypeScript | The generated types match the schemas, and the valid examples compile against them |
 

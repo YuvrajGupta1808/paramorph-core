@@ -23,7 +23,8 @@
         },
         "kind": "hole"
       },
-      "wantedMillimetres": 12
+      "wantedMillimetres": 12,
+      "measuredMillimetres": 11
     }
   ],
   "checkedBy": "quickCheck",
