@@ -99,8 +99,8 @@ internal static class FormatJson
     /// <param name="value">The value.</param>
     /// <returns>The text in UTF-8.</returns>
     /// <exception cref="InvalidOperationException">
-    /// The value holds what no text can say: a number that is not finite, a word that is not in its list or a type
-    /// of face or feature that the format does not have.
+    /// The value holds what no text can say: a number that is not finite, an empty required field, a word that is
+    /// not in its list or a type of face or feature that the format does not have.
     /// </exception>
     public static byte[] Serialize<TFormat>(TFormat value)
     {
@@ -114,7 +114,7 @@ internal static class FormatJson
         }
         catch (JsonException exception)
         {
-            throw new InvalidOperationException("The value holds a word that is not in its list.", exception);
+            throw new InvalidOperationException("The value holds an empty required field or a word that is not in its list.", exception);
         }
         catch (NotSupportedException exception)
         {

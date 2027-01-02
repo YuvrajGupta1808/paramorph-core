@@ -375,6 +375,14 @@ public sealed class PartDescriptionFormatTests
         Assert.Throws<InvalidOperationException>(() => _format.Write(plate with { Faces = [new UnknownFace()] }));
     }
 
+    [Fact]
+    public void Write_Throws_WhenARequiredFieldIsEmpty()
+    {
+        var plate = _format.Read(ExampleFiles.Read(Format, "valid", "plate")).Value!;
+
+        Assert.Throws<InvalidOperationException>(() => _format.Write(plate with { Faces = null! }));
+    }
+
     [Theory]
     [InlineData(0, false)]
     [InlineData(0.001, true)]
