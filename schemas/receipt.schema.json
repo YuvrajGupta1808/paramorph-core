@@ -364,7 +364,7 @@
           }
         }
       ],
-      "description": "Something that appeared, changed or disappeared. Without \"before\" it is new, and without \"after\" it is gone. With both, they are the same kind of feature.",
+      "description": "Something that appeared, changed or disappeared. Without \"before\" it is new, and without \"after\" it is gone. With both, they are the same kind of feature and they differ.",
       "minProperties": 1,
       "properties": {
         "after": {

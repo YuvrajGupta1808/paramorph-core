@@ -118,7 +118,7 @@ What the app measured. Every face and hole gets an ID, which holds for this one 
 - Whether `previousMillimetres` or `measuredMillimetres` fits the shape in `subject` is not checked. How a distance or an end of a hole is measured belongs to whoever measures.
 - At most 100 sizes can be asked for, which covers 20 holes with four sizes each.
 - `sideEffects` holds what had to change along with it, such as a hole that got deeper in a thicker plate.
-- `unexpected` holds everything else that changed, as it was before and as it is now. One without "before" is new, and one without "after" is gone. With both, they are the same kind of feature. A receipt with an entry there is always a `fail`. The list has room for every face and hole of two parts with nothing in common.
+- `unexpected` holds everything else that changed, as it was before and as it is now. One without "before" is new, and one without "after" is gone. With both, they are the same kind of feature and they differ. A receipt with an entry there is always a `fail`. The list has room for every face and hole of two parts with nothing in common.
 - The receipt has no time and no random ID, so that the same two files give the same receipt (CHK-5).
 
 The example shortens `hole`. The real one holds its position and size too.

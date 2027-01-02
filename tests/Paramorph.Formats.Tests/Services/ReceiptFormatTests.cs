@@ -19,6 +19,7 @@ public sealed class ReceiptFormatTests
         { "asked-distance-given-twice", FormatProblemKind.BrokenRule, "/asked/1" },
         { "asked-hole-with-a-wrong-direction", FormatProblemKind.BrokenRule, "/asked/0" },
         { "asked-size-given-twice", FormatProblemKind.BrokenRule, "/asked/1" },
+        { "change-that-changes-nothing", FormatProblemKind.BrokenRule, "/sideEffects/0" },
         { "change-without-before-and-after", FormatProblemKind.SchemaMismatch, "/unexpected/0" },
         { "depth-of-a-whole-part", FormatProblemKind.SchemaMismatch, "/asked/0/subject/volumeCubicMillimetres" },
         { "distance-from-a-face-to-itself", FormatProblemKind.BrokenRule, "/asked/0" },
