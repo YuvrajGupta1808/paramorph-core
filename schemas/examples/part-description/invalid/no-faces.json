@@ -1,0 +1,35 @@
+{
+  "boundingBox": {
+    "maximumMillimetres": [
+      50,
+      50,
+      50
+    ],
+    "minimumMillimetres": [
+      -50,
+      -50,
+      -50
+    ]
+  },
+  "faces": [],
+  "formatVersion": 1,
+  "holes": [
+    {
+      "axisDirection": [
+        0,
+        0,
+        1
+      ],
+      "axisPointMillimetres": [
+        0,
+        0,
+        0
+      ],
+      "depthMillimetres": 10,
+      "diameterMillimetres": 6,
+      "id": "hole-1",
+      "isThrough": true
+    }
+  ],
+  "volumeCubicMillimetres": 5000
+}

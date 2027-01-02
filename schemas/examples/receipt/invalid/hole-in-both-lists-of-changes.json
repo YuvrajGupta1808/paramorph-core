@@ -1,0 +1,255 @@
+{
+  "asked": [
+    {
+      "isDone": true,
+      "measuredMillimetres": 13,
+      "previousMillimetres": 10,
+      "quantity": "distance",
+      "subject": {
+        "firstFace": {
+          "areaSquareMillimetres": 2264.911516,
+          "id": "face-5",
+          "kind": "plane",
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "pointMillimetres": [
+            0,
+            0,
+            0
+          ]
+        },
+        "kind": "facePair",
+        "secondFace": {
+          "areaSquareMillimetres": 2252.345145,
+          "id": "face-6",
+          "kind": "plane",
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "pointMillimetres": [
+            0,
+            0,
+            10
+          ]
+        }
+      },
+      "wantedMillimetres": 13
+    }
+  ],
+  "checkedBy": "checker",
+  "formatVersion": 1,
+  "kept": [],
+  "sideEffects": [
+    {
+      "after": {
+        "hole": {
+          "axisDirection": [
+            0,
+            0,
+            1
+          ],
+          "axisPointMillimetres": [
+            8,
+            8,
+            0
+          ],
+          "depthMillimetres": 13,
+          "diameterMillimetres": 6,
+          "id": "hole-1",
+          "isThrough": true
+        },
+        "kind": "hole"
+      },
+      "before": {
+        "hole": {
+          "axisDirection": [
+            0,
+            0,
+            1
+          ],
+          "axisPointMillimetres": [
+            8,
+            8,
+            0
+          ],
+          "depthMillimetres": 10,
+          "diameterMillimetres": 6,
+          "id": "hole-1",
+          "isThrough": true
+        },
+        "kind": "hole"
+      }
+    },
+    {
+      "after": {
+        "hole": {
+          "axisDirection": [
+            0,
+            0,
+            1
+          ],
+          "axisPointMillimetres": [
+            52,
+            8,
+            0
+          ],
+          "depthMillimetres": 13,
+          "diameterMillimetres": 6,
+          "id": "hole-2",
+          "isThrough": true
+        },
+        "kind": "hole"
+      },
+      "before": {
+        "hole": {
+          "axisDirection": [
+            0,
+            0,
+            1
+          ],
+          "axisPointMillimetres": [
+            52,
+            8,
+            0
+          ],
+          "depthMillimetres": 10,
+          "diameterMillimetres": 6,
+          "id": "hole-2",
+          "isThrough": true
+        },
+        "kind": "hole"
+      }
+    },
+    {
+      "after": {
+        "hole": {
+          "axisDirection": [
+            0,
+            0,
+            1
+          ],
+          "axisPointMillimetres": [
+            30,
+            20,
+            0
+          ],
+          "depthMillimetres": 13,
+          "diameterMillimetres": 10,
+          "id": "hole-3",
+          "isThrough": true
+        },
+        "kind": "hole"
+      },
+      "before": {
+        "hole": {
+          "axisDirection": [
+            0,
+            0,
+            1
+          ],
+          "axisPointMillimetres": [
+            30,
+            20,
+            0
+          ],
+          "depthMillimetres": 10,
+          "diameterMillimetres": 10,
+          "id": "hole-3",
+          "isThrough": true
+        },
+        "kind": "hole"
+      }
+    },
+    {
+      "after": {
+        "hole": {
+          "axisDirection": [
+            0,
+            0,
+            1
+          ],
+          "axisPointMillimetres": [
+            8,
+            32,
+            5
+          ],
+          "depthMillimetres": 8,
+          "diameterMillimetres": 4,
+          "id": "hole-4",
+          "isThrough": false
+        },
+        "kind": "hole"
+      },
+      "before": {
+        "hole": {
+          "axisDirection": [
+            0,
+            0,
+            1
+          ],
+          "axisPointMillimetres": [
+            8,
+            32,
+            5
+          ],
+          "depthMillimetres": 5,
+          "diameterMillimetres": 4,
+          "id": "hole-4",
+          "isThrough": false
+        },
+        "kind": "hole"
+      }
+    }
+  ],
+  "unexpected": [
+    {
+      "after": {
+        "hole": {
+          "axisDirection": [
+            0,
+            0,
+            1
+          ],
+          "axisPointMillimetres": [
+            8,
+            32,
+            5
+          ],
+          "depthMillimetres": 8,
+          "diameterMillimetres": 4,
+          "id": "hole-4",
+          "isThrough": false
+        },
+        "kind": "hole"
+      },
+      "before": {
+        "hole": {
+          "axisDirection": [
+            0,
+            0,
+            1
+          ],
+          "axisPointMillimetres": [
+            8,
+            32,
+            5
+          ],
+          "depthMillimetres": 5,
+          "diameterMillimetres": 4,
+          "id": "hole-4",
+          "isThrough": false
+        },
+        "kind": "hole"
+      }
+    }
+  ],
+  "verdict": "fail",
+  "verdictReasons": [
+    "unexpectedChange"
+  ]
+}

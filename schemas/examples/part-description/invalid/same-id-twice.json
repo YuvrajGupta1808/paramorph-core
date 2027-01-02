@@ -1,0 +1,67 @@
+{
+  "boundingBox": {
+    "maximumMillimetres": [
+      50,
+      50,
+      50
+    ],
+    "minimumMillimetres": [
+      -50,
+      -50,
+      -50
+    ]
+  },
+  "faces": [
+    {
+      "areaSquareMillimetres": 100,
+      "id": "face-4",
+      "kind": "plane",
+      "normal": [
+        0.6,
+        0.8,
+        0
+      ],
+      "pointMillimetres": [
+        1,
+        2,
+        3
+      ]
+    }
+  ],
+  "formatVersion": 1,
+  "holes": [
+    {
+      "axisDirection": [
+        0,
+        0,
+        1
+      ],
+      "axisPointMillimetres": [
+        0,
+        0,
+        0
+      ],
+      "depthMillimetres": 10,
+      "diameterMillimetres": 6,
+      "id": "hole-1",
+      "isThrough": true
+    },
+    {
+      "axisDirection": [
+        0,
+        0,
+        1
+      ],
+      "axisPointMillimetres": [
+        0,
+        0,
+        0
+      ],
+      "depthMillimetres": 10,
+      "diameterMillimetres": 6,
+      "id": "hole-1",
+      "isThrough": true
+    }
+  ],
+  "volumeCubicMillimetres": 5000
+}

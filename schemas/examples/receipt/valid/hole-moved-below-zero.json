@@ -1,0 +1,114 @@
+{
+  "asked": [
+    {
+      "isDone": true,
+      "measuredMillimetres": -30,
+      "previousMillimetres": -20,
+      "quantity": "positionX",
+      "subject": {
+        "hole": {
+          "axisDirection": [
+            0,
+            0,
+            1
+          ],
+          "axisPointMillimetres": [
+            -20,
+            20,
+            0
+          ],
+          "depthMillimetres": 10,
+          "diameterMillimetres": 10,
+          "id": "hole-3",
+          "isThrough": true
+        },
+        "kind": "hole"
+      },
+      "wantedMillimetres": -30
+    },
+    {
+      "isDone": true,
+      "measuredMillimetres": 20,
+      "previousMillimetres": 20,
+      "quantity": "positionY",
+      "subject": {
+        "hole": {
+          "axisDirection": [
+            0,
+            0,
+            1
+          ],
+          "axisPointMillimetres": [
+            -20,
+            20,
+            0
+          ],
+          "depthMillimetres": 10,
+          "diameterMillimetres": 10,
+          "id": "hole-3",
+          "isThrough": true
+        },
+        "kind": "hole"
+      },
+      "wantedMillimetres": 20
+    },
+    {
+      "isDone": true,
+      "measuredMillimetres": 0,
+      "previousMillimetres": 0,
+      "quantity": "positionZ",
+      "subject": {
+        "hole": {
+          "axisDirection": [
+            0,
+            0,
+            1
+          ],
+          "axisPointMillimetres": [
+            -20,
+            20,
+            0
+          ],
+          "depthMillimetres": 10,
+          "diameterMillimetres": 10,
+          "id": "hole-3",
+          "isThrough": true
+        },
+        "kind": "hole"
+      },
+      "wantedMillimetres": 0
+    }
+  ],
+  "checkedBy": "quickCheck",
+  "formatVersion": 1,
+  "kept": [
+    {
+      "feature": {
+        "hole": {
+          "axisDirection": [
+            0,
+            0,
+            1
+          ],
+          "axisPointMillimetres": [
+            8,
+            8,
+            0
+          ],
+          "depthMillimetres": 10,
+          "diameterMillimetres": 6,
+          "id": "hole-1",
+          "isThrough": true
+        },
+        "kind": "hole"
+      },
+      "isKept": true
+    }
+  ],
+  "sideEffects": [],
+  "unexpected": [],
+  "verdict": "couldNotVerify",
+  "verdictReasons": [
+    "quickCheckOnly"
+  ]
+}

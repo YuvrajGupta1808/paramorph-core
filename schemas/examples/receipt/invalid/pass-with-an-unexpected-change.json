@@ -1,0 +1,99 @@
+{
+  "asked": [
+    {
+      "isDone": true,
+      "measuredMillimetres": 60,
+      "quantity": "sizeX",
+      "subject": {
+        "boundingBox": {
+          "maximumMillimetres": [
+            60,
+            40,
+            10
+          ],
+          "minimumMillimetres": [
+            0,
+            0,
+            0
+          ]
+        },
+        "kind": "part",
+        "volumeCubicMillimetres": 24000
+      },
+      "wantedMillimetres": 60
+    },
+    {
+      "isDone": true,
+      "measuredMillimetres": 40,
+      "quantity": "sizeY",
+      "subject": {
+        "boundingBox": {
+          "maximumMillimetres": [
+            60,
+            40,
+            10
+          ],
+          "minimumMillimetres": [
+            0,
+            0,
+            0
+          ]
+        },
+        "kind": "part",
+        "volumeCubicMillimetres": 24000
+      },
+      "wantedMillimetres": 40
+    },
+    {
+      "isDone": true,
+      "measuredMillimetres": 10,
+      "quantity": "sizeZ",
+      "subject": {
+        "boundingBox": {
+          "maximumMillimetres": [
+            60,
+            40,
+            10
+          ],
+          "minimumMillimetres": [
+            0,
+            0,
+            0
+          ]
+        },
+        "kind": "part",
+        "volumeCubicMillimetres": 24000
+      },
+      "wantedMillimetres": 10
+    }
+  ],
+  "checkedBy": "checker",
+  "formatVersion": 1,
+  "kept": [],
+  "sideEffects": [],
+  "unexpected": [
+    {
+      "before": {
+        "hole": {
+          "axisDirection": [
+            0,
+            0,
+            1
+          ],
+          "axisPointMillimetres": [
+            8,
+            8,
+            0
+          ],
+          "depthMillimetres": 10,
+          "diameterMillimetres": 6,
+          "id": "hole-1",
+          "isThrough": true
+        },
+        "kind": "hole"
+      }
+    }
+  ],
+  "verdict": "pass",
+  "verdictReasons": []
+}
